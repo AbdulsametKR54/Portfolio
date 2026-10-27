@@ -1,0 +1,24 @@
+﻿@{
+    Layout = null;
+}
+,
+<!DOCTYPE html>
+<html lang="tr">
+    @await Component.InvokeAsync("_AdminLayoutHeadComponentPartial")
+<body>
+
+    <!-- ==================== DESKTOP FIXED SIDEBAR ==================== -->
+    @await Component.InvokeAsync("_AdminLayoutSidebarComponentPartial")
+
+    <!-- ==================== MOBILE OFFCANVAS SIDEBAR ==================== -->
+	@await Component.InvokeAsync("_AdminLayoutMobileSidebarComponentPartial")
+
+    <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+    @RenderBody()
+
+    <!-- Bootstrap 5.3 Bundle JS (with Popper) -->
+
+    <!-- ==================== FRONTEND DATA & CRUD LOGIC (Vanilla JS) ==================== -->
+    @await Component.InvokeAsync("_AdminLayoutScriptComponentPartial")
+</body>
+</html>
