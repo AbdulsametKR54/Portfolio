@@ -25,6 +25,9 @@
 			<th>
 				Mesajı Aç
 			</th>
+			<th>
+				Sil
+			</th>
 		</tr>
 		@foreach (var item in Model)
 		{
@@ -46,6 +49,9 @@
 				</td>
 				<td>
 					<a href="/Admin/Message/MessageDetail/@item.MessageId " class="btn btn-primary">Mesajı Aç</a>
+				</td>
+				<td>
+					<a href="/Admin/Message/DeleteMessage/@item.MessageId " class="btn btn-danger">Mesajı Sil</a>
 				</td>
 			</tr>
 		}

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Portfolio.Context;
+using Portfolio.Entities;
 
 namespace Portfolio.Areas.Admin.Controllers
 {
@@ -17,6 +18,45 @@ namespace Portfolio.Areas.Admin.Controllers
         {
             var values = _context.Experiences.ToList();
             return View(values);
+        }
+
+        [HttpGet]
+        public IActionResult CreateExperience()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult CreateExperience(Experience experience)
+        {
+            _context.Experiences.Add(experience);
+            _context.SaveChanges();
+            return RedirectToAction("ExperienceList");
+        }
+
+        public IActionResult DeleteExperience(int id)
+        {
+            var experience = _context.Experiences.Find(id);
+            if (experience != null)
+            {
+                _context.Experiences.Remove(experience);
+                _context.SaveChanges();
+            }
+            return RedirectToAction("ExperienceList");
+        }
+
+        public IActionResult UpdateExperience(int id)
+        {
+            var value = _context.Experiences.Find(id);
+            return View(value);
+        }
+
+        [HttpPost]
+        public IActionResult UpdateExperience(Experience experience)
+        {
+            _context.Experiences.Update(experience);
+            _context.SaveChanges();
+            return RedirectToAction("ExperienceList");
         }
     }
 }
