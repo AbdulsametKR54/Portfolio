@@ -1,60 +1,324 @@
 ﻿@model List<Portfolio.Entities.Message>
 @{
-	ViewData["Title"] = "Messages List";
-	Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
+    ViewData["Title"] = "Mesaj Listesi";
+    Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
+
+    string GetInitials(string fullName)
+    {
+        if (string.IsNullOrWhiteSpace(fullName)) return "??";
+        var parts = fullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 1) return parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpper();
+        return $"{parts[0][0]}{parts[^1][0]}".ToUpper();
+    }
 }
 
-<div class="container">
-	<br />
-	<table class="table table-bordered">
-		<tr>
-			<th>
-				#
-			</th>
-			<th>
-				Gönderici
-			</th>
-			<th>
-				Email
-			</th>
-			<th>
-				Konu
-			<th>
-				Gönderim Tarihi
-			</th>
-			<th>
-				Mesajı Aç
-			</th>
-			<th>
-				Sil
-			</th>
-		</tr>
-		@foreach (var item in Model)
-		{
-			<tr>
-				<td>
-					@item.MessageId
-				</td>
-				<td>
-					@item.NameSurname
-				</td>
-				<td>
-					@item.Email
-				</td>
-				<td>
-					@item.Subject
-				</td>
-				<td>
-					@item.SendDate.ToString("dd/MM/yyyy")
-				</td>
-				<td>
-					<a href="/Admin/Message/MessageDetail/@item.MessageId " class="btn btn-primary">Mesajı Aç</a>
-				</td>
-				<td>
-					<a href="/Admin/Message/DeleteMessage/@item.MessageId " class="btn btn-danger">Mesajı Sil</a>
-				</td>
-			</tr>
-		}
-	</table>
+@section Styles {
+    <style>
+        .list-card {
+            background: #fff;
+            border: 1px solid var(--border-color, #E5E7EB);
+            border-radius: var(--radius-lg, 14px);
+            box-shadow: var(--shadow-subtle, 0 1px 3px rgba(0,0,0,0.05));
+            overflow: hidden;
+        }
 
+        .list-card-header {
+            padding: 20px 26px;
+            border-bottom: 1px solid var(--border-color, #E5E7EB);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .header-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .list-card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--pastel-purple, #EEF2FF);
+            color: var(--primary-accent, #4F46E5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            margin: 0;
+        }
+
+            .custom-table th {
+                text-align: left;
+                font-weight: 600;
+                color: #6B7280;
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: .03em;
+                padding: 14px 20px;
+                border-bottom: 1px solid var(--border-color, #E5E7EB);
+                background: #FAFBFE;
+            }
+
+            .custom-table td {
+                padding: 14px 20px;
+                border-bottom: 1px solid #F3F4F6;
+                vertical-align: middle;
+                color: #1F2937;
+            }
+
+            .custom-table tr:last-child td {
+                border-bottom: none;
+            }
+
+            .custom-table tr:hover td {
+                background: #F9FAFB;
+            }
+
+        .avatar-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--pastel-purple, #EEF2FF);
+            color: var(--primary-accent, #4F46E5);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.82rem;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .sender-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .sender-email {
+            font-size: 0.78rem;
+            color: #6B7280;
+        }
+
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-read {
+            background: #ECFDF5;
+            color: #047857;
+        }
+
+        .badge-unread {
+            background: #FEF3C7;
+            color: #B45309;
+        }
+
+        .table-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .btn-action-open {
+            background: var(--primary-accent, #4F46E5);
+            color: #fff;
+            border: 1px solid var(--primary-accent, #4F46E5);
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.82rem;
+            padding: 6px 12px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all .15s ease;
+        }
+
+            .btn-action-open:hover {
+                background: var(--primary-accent-hover, #4338CA);
+                color: #fff;
+            }
+
+        .btn-action-delete {
+            background: #FFF1F2;
+            color: #E11D48;
+            border: 1px solid #FFE4E6;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.82rem;
+            padding: 6px 12px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all .15s ease;
+        }
+
+            .btn-action-delete:hover {
+                background: #E11D48;
+                color: #fff;
+                border-color: #E11D48;
+            }
+
+        .btn-accent {
+            background: var(--primary-accent, #4F46E5);
+            border: 1px solid var(--primary-accent, #4F46E5);
+            color: #fff;
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 9px 18px;
+            font-size: 0.88rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(130, 118, 217, 0.25);
+            transition: all .15s ease;
+        }
+
+            .btn-accent:hover {
+                background: var(--primary-accent-hover, #4338CA);
+                color: #fff;
+            }
+
+        .btn-danger-soft {
+            background: #FFF1F2;
+            color: #E11D48;
+            border: 1px solid #FFE4E6;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.82rem;
+            padding: 6px 12px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all .15s ease;
+            line-height: 1.5;
+        }
+
+            .btn-danger-soft:hover {
+                background: #E11D48;
+                color: #fff;
+                border-color: #E11D48;
+            }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+    </style>
+}
+
+<div class="list-card">
+    <!-- BAŞLIK & YENİ MESAJ BUTONU -->
+    <div class="list-card-header">
+        <div class="header-title-wrap">
+            <div class="list-card-icon">
+                <i class="bi bi-inbox"></i>
+            </div>
+            <div>
+                <h5 class="mb-0 fw-bold">Gelen Mesajlar</h5>
+                <small class="text-secondary">Portföy iletişim formundan gelen tüm mesajların listesi.</small>
+            </div>
+        </div>
+        <a asp-area="Admin" asp-controller="Message" asp-action="CreateMessage" class="btn-accent">
+            <i class="bi bi-plus-lg"></i> Yeni Mesaj Oluştur
+        </a>
+    </div>
+
+    <!-- TABLO -->
+    <div class="table-responsive">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th style="width: 60px;">#</th>
+                    <th>Gönderici</th>
+                    <th>Konu</th>
+                    <th>Tarih</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-secondary fw-semibold">#@item.MessageId</td>
+                            <td>
+                                <div class="sender-info">
+                                    <span class="avatar-circle">@GetInitials(item.NameSurname)</span>
+                                    <div>
+                                        <div class="fw-semibold">@item.NameSurname</div>
+                                        <div class="sender-email">@item.Email</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="fw-medium">@item.Subject</span>
+                            </td>
+                            <td class="text-secondary" style="font-size: 0.82rem;">
+                                <i class="bi bi-calendar3 me-1"></i>@item.SendDate.ToString("dd.MM.yyyy")
+                            </td>
+                            <td>
+                                @if (item.IsRead)
+                                {
+                                    <span class="badge-status badge-read">
+                                        <i class="bi bi-check2"></i> Okundu
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge-status badge-unread">
+                                        <i class="bi bi-circle-fill" style="font-size: 6px;"></i> Okunmadı
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                <div class="table-actions">
+                                    <a asp-area="Admin" asp-controller="Message" asp-action="DetailMessage" asp-route-id="@item.MessageId"
+                                       class="btn-action-open" title="Mesajı İncele">
+                                        <i class="bi bi-envelope-open"></i> Oku
+                                    </a>
+                                    <a asp-area="Admin" asp-controller="Message" asp-action="DeleteMessage" asp-route-id="@item.MessageId"
+                                       class="btn-danger-soft btn-delete"
+                                       data-item-name="@item.NameSurname adlı kişinin mesajını" title="Mesajı Sil">
+                                        <i class="bi bi-trash3"></i> Sil
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-secondary">
+                            <i class="bi bi-envelope-x display-6 d-block mb-2 text-muted"></i>
+                            Henüz gelen bir mesaj bulunmuyor.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </div>

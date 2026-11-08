@@ -1,0 +1,88 @@
+﻿@model List<Portfolio.Entities.Project>
+
+<!-- Portfolio Projects Section -->
+<section id="projects">
+    <div class="container">
+        <div class="text-center mb-4 reveal-on-scroll">
+            <span class="section-eyebrow">SEÇİLMİŞ ÇALIŞMALAR</span>
+            <h2 class="section-title">Projelerim</h2>
+            <p class="section-subtitle">Öğrendiklerimi gerçek ürünlere dönüştürdüğüm çalışmalar.</p>
+        </div>
+
+        <!-- Category Filter Buttons -->
+        <div class="d-flex justify-content-center flex-wrap gap-2 mb-5 reveal-on-scroll" id="projectFilterGroup">
+            <button class="filter-btn active" data-filter="all">Tümü</button>
+
+            @* Projelerdeki kategorileri tekilleştirerek dinamik buton üretir *@
+            @foreach (var category in Model.Where(x => x.Category != null).Select(x => x.Category).DistinctBy(c => c.CategoryId))
+            {
+                <button class="filter-btn" data-filter="@category.CategoryId">@category.CategoryName</button>
+            }
+        </div>
+
+        <!-- Project Cards Grid -->
+        <div class="row g-4" id="projectGrid">
+            @foreach (var item in Model)
+            {
+                @* data-category değeri kategori butonuyla eşleşecek şekilde ayarlandı *@
+                <div class="col-lg-4 col-md-6 project-item" data-category="@item.CategoryId">
+                    <div class="project-card reveal-on-scroll">
+                        <div class="project-thumb">
+                            @if (!string.IsNullOrEmpty(item.CoverImageUrl))
+                            {
+                                <img src="@item.CoverImageUrl"
+                                     alt="@item.Title"
+                                     class="img-fluid w-100 project-cover-img"
+                                     style="height: 200px; object-fit: cover;" />
+                            }
+                            else
+                            {
+                                <div class="project-thumb-preview">
+                                    <div class="preview-header">
+                                        <div class="preview-dot" style="background:#FF5F56;"></div>
+                                        <div class="preview-dot" style="background:#FFBD2E;"></div>
+                                        <div class="preview-dot" style="background:#27C93F;"></div>
+                                        <span class="ms-auto text-muted" style="font-size:0.6rem;">@item.Title</span>
+                                    </div>
+                                    <div class="preview-body">
+                                        <div class="preview-skeleton-bar" style="width: 40%; background: var(--accent-purple);"></div>
+                                        <div class="d-flex gap-2 my-1">
+                                            <div class="p-1 rounded bg-light border flex-fill text-center small">Frontend</div>
+                                            <div class="p-1 rounded bg-light border flex-fill text-center small">Backend</div>
+                                        </div>
+                                        <div class="preview-skeleton-bar" style="width: 75%;"></div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="project-body">
+                            <span class="project-category-badge">@(item.Category?.CategoryName ?? "Genel")</span>
+                            <h3 class="project-title">@item.Title</h3>
+                            <p class="project-desc">@item.Description</p>
+
+                            <div class="mb-3">
+                                <span class="tech-tag">ASP.NET Core</span>
+                                <span class="tech-tag">EF Core</span>
+                                <span class="tech-tag">SQL Server</span>
+                                <span class="tech-tag">Bootstrap</span>
+                            </div>
+
+                            <div class="project-footer">
+                                @if (!string.IsNullOrEmpty(item.GithubUrl))
+                                {
+                                    <a href="@item.GithubUrl" target="_blank" rel="noopener" class="project-link-btn">
+                                        <i class="bi bi-github"></i> GitHub
+                                    </a>
+                                }
+                                <a href="#projects" class="project-link-btn text-primary">
+                                    <i class="bi bi-box-arrow-up-right"></i> Canlı Demo
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

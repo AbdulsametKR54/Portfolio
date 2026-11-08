@@ -1,0 +1,398 @@
+﻿@model Portfolio.Entities.Message
+@{
+    ViewData["Title"] = "Mesaj Detayı & Güncelle";
+    Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
+
+    string GetInitials(string fullName)
+    {
+        if (string.IsNullOrWhiteSpace(fullName)) return "??";
+        var parts = fullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 1) return parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpper();
+        return $"{parts[0][0]}{parts[^1][0]}".ToUpper();
+    }
+}
+
+@section Styles {
+    <style>
+        .form-card {
+            background: #fff;
+            border: 1px solid var(--border-color, #E5E7EB);
+            border-radius: var(--radius-lg, 14px);
+            box-shadow: var(--shadow-subtle, 0 1px 3px rgba(0,0,0,0.05));
+        }
+
+        .form-card-header {
+            padding: 20px 26px;
+            border-bottom: 1px solid var(--border-color, #E5E7EB);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .form-card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--pastel-purple, #EEF2FF);
+            color: var(--primary-accent, #4F46E5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .form-card-body {
+            padding: 26px;
+        }
+
+        .form-card-footer {
+            padding: 16px 26px;
+            border-top: 1px solid var(--border-color, #E5E7EB);
+            background: #FAFBFE;
+            border-radius: 0 0 var(--radius-lg, 14px) var(--radius-lg, 14px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .form-label {
+            font-size: 0.83rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            border: 1px solid #DCE1ED;
+            padding: 9px 13px;
+            font-size: 0.88rem;
+        }
+
+        .input-icon-wrap {
+            position: relative;
+        }
+
+            .input-icon-wrap i {
+                position: absolute;
+                left: 13px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #9CA3AF;
+                pointer-events: none;
+            }
+
+            .input-icon-wrap .form-control {
+                padding-left: 38px;
+            }
+
+        .char-counter {
+            font-size: 0.75rem;
+            color: #9CA3AF;
+        }
+
+        .btn-accent {
+            background: var(--primary-accent, #4F46E5);
+            border: 1px solid var(--primary-accent, #4F46E5);
+            color: #fff;
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 9px 22px;
+            font-size: 0.88rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(130, 118, 217, 0.25);
+            transition: all .15s ease;
+        }
+
+            .btn-accent:hover {
+                background: var(--primary-accent-hover, #4338CA);
+                color: #fff;
+            }
+
+        .btn-soft {
+            background: #fff;
+            border: 1px solid var(--border-color, #E5E7EB);
+            color: #374151;
+            border-radius: 12px;
+            font-weight: 500;
+            padding: 9px 18px;
+            font-size: 0.88rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all .15s ease;
+        }
+
+            .btn-soft:hover {
+                background: #F8F9FD;
+                color: var(--primary-accent, #4F46E5);
+            }
+
+        .btn-danger-soft {
+            background: #FFF1F2;
+            color: #E11D48;
+            border: 1px solid #FFE4E6;
+            border-radius: 12px;
+            font-weight: 500;
+            padding: 9px 16px;
+            font-size: 0.88rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all .15s ease;
+        }
+
+            .btn-danger-soft:hover {
+                background: #E11D48;
+                color: #fff;
+                border-color: #E11D48;
+            }
+
+        /* Sağ Bilgi Paneli Stilleri */
+        .info-card {
+            background: linear-gradient(145deg, #3C446B, #59658D);
+            border-radius: var(--radius-lg, 14px);
+            padding: 22px;
+            color: #DCE2F5;
+            margin-bottom: 20px;
+        }
+
+            .info-card h6 {
+                color: #fff;
+                font-weight: 700;
+            }
+
+        .sender-badge-card {
+            background: #fff;
+            border: 1px solid var(--border-color, #E5E7EB);
+            border-radius: var(--radius-lg, 14px);
+            padding: 20px;
+            box-shadow: var(--shadow-subtle, 0 1px 3px rgba(0,0,0,0.05));
+            text-align: center;
+        }
+
+        .avatar-lg {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--pastel-purple, #EEF2FF);
+            color: var(--primary-accent, #4F46E5);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+        }
+
+        .quick-meta-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #F3F4F6;
+            font-size: 0.84rem;
+        }
+
+            .quick-meta-item:last-child {
+                border-bottom: none;
+            }
+
+        .form-check-input:checked {
+            background-color: var(--primary-accent, #4F46E5);
+            border-color: var(--primary-accent, #4F46E5);
+        }
+    </style>
+}
+
+<div class="row g-4">
+    <!-- FORM & GÜNCELLEME ALANI -->
+    <div class="col-lg-8">
+        <div class="form-card">
+            <!-- novalidate ile tarayıcı engeli kaldırıldı, backend hata yönetimine devredildi -->
+            <form asp-area="Admin" asp-controller="Message" asp-action="UpdateMessage" method="post" novalidate>
+                <!-- Birincil Anahtar ve Tarih Gizli Inputlar -->
+                <input type="hidden" asp-for="MessageId" />
+                <input type="hidden" asp-for="SendDate" />
+
+                <div class="form-card-header">
+                    <div class="header-left">
+                        <div class="form-card-icon">
+                            <i class="bi bi-envelope-paper"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0 fw-bold">Mesaj Detayı & Düzenle</h5>
+                            <small class="text-secondary">#@Model.MessageId numaralı mesajın detayları.</small>
+                        </div>
+                    </div>
+                    <div>
+                        @if (Model.IsRead)
+                        {
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+                                <i class="bi bi-check2-all me-1"></i> Okundu
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2 rounded-pill">
+                                <i class="bi bi-circle-fill me-1" style="font-size: 6px;"></i> Okunmadı
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                <div class="form-card-body">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+                    <div class="row g-4">
+                        <!-- Gönderici Adı -->
+                        <div class="col-md-6">
+                            <label asp-for="NameSurname" class="form-label">Gönderen Kişi</label>
+                            <div class="input-icon-wrap">
+                                <i class="bi bi-person"></i>
+                                <input asp-for="NameSurname" class="form-control" />
+                            </div>
+                            <span asp-validation-for="NameSurname" class="text-danger small"></span>
+                        </div>
+
+                        <!-- E-posta -->
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label">E-posta Adresi</label>
+                            <div class="input-icon-wrap">
+                                <i class="bi bi-envelope"></i>
+                                <input asp-for="Email" type="email" class="form-control" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Konu -->
+                        <div class="col-12">
+                            <label asp-for="Subject" class="form-label">Mesaj Konusu</label>
+                            <div class="input-icon-wrap">
+                                <i class="bi bi-chat-left-text"></i>
+                                <input asp-for="Subject" class="form-control" />
+                            </div>
+                            <span asp-validation-for="Subject" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Mesaj Metni -->
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between align-items-end mb-1">
+                                <label asp-for="MessageDetail" class="form-label mb-0">Mesaj İçeriği</label>
+                                <span class="char-counter"><span id="charCount">0</span> karakter</span>
+                            </div>
+                            <textarea asp-for="MessageDetail" id="messageDetail" class="form-control" rows="8"></textarea>
+                            <span asp-validation-for="MessageDetail" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Okunma Durumu Seçeneği -->
+                        <div class="col-12">
+                            <div class="form-check form-switch mt-2">
+                                <input asp-for="IsRead" class="form-check-input" type="checkbox" id="isReadCheck">
+                                <label class="form-check-label fw-semibold" for="isReadCheck">
+                                    Mesajı "Okundu" olarak işaretle
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ALT AKSİYONLAR VE SAĞ ALT GÜNCELLE BUTONU -->
+                <div class="form-card-footer">
+                    <div>
+                        <a asp-area="Admin" asp-controller="Message" asp-action="MessagesList" class="btn btn-soft">
+                            <i class="bi bi-arrow-left"></i> Listeye Dön
+                        </a>
+                        <!-- btn-danger-soft kullanılarak buton görünümü düzeltildi -->
+                        <a asp-area="Admin" asp-controller="Message" asp-action="DeleteMessage" asp-route-id="@Model.MessageId"
+                           class="btn-danger-soft btn-delete ms-2"
+                           data-item-name="@Model.NameSurname adlı kişinin mesajını">
+                            <i class="bi bi-trash3"></i> Sil
+                        </a>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="mailto:@Model.Email?subject=Re: @Model.Subject" class="btn btn-soft">
+                            <i class="bi bi-reply"></i> E-posta ile Yanıtla
+                        </a>
+                        <button type="submit" class="btn btn-accent">
+                            <i class="bi bi-check-lg"></i> Değişiklikleri Güncelle
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SAĞ BİLGİ & GÖNDERİCİ KARTI -->
+    <div class="col-lg-4">
+        <!-- Gönderici Profili -->
+        <div class="sender-badge-card mb-4">
+            <span class="avatar-lg">@GetInitials(Model.NameSurname)</span>
+            <h5 class="fw-bold mb-1">@Model.NameSurname</h5>
+            <p class="text-secondary small mb-3">@Model.Email</p>
+            <a href="mailto:@Model.Email" class="btn btn-soft w-100 btn-sm">
+                <i class="bi bi-envelope-at me-1"></i> Direkt Mail At
+            </a>
+        </div>
+
+        <!-- Meta Bilgiler -->
+        <div class="form-card p-3 mb-4">
+            <div class="quick-meta-item">
+                <span class="text-secondary"><i class="bi bi-hash me-1"></i> Mesaj ID</span>
+                <span class="fw-semibold">#@Model.MessageId</span>
+            </div>
+            <div class="quick-meta-item">
+                <span class="text-secondary"><i class="bi bi-calendar3 me-1"></i> Gönderim Tarihi</span>
+                <span class="fw-semibold">@Model.SendDate.ToString("dd.MM.yyyy HH:mm")</span>
+            </div>
+            <div class="quick-meta-item">
+                <span class="text-secondary"><i class="bi bi-eye me-1"></i> Durum</span>
+                <span class="fw-semibold text-@(Model.IsRead ? "success" : "warning")">
+                    @(Model.IsRead ? "Okunmuş" : "Okunmamış")
+                </span>
+            </div>
+        </div>
+
+        <!-- Bilgi Kutusu -->
+        <div class="info-card">
+            <h6 class="mb-1"><i class="bi bi-info-circle me-1"></i> Düzenleme Notu</h6>
+            <small class="text-white-50">Mesaj üzerinde yaptığınız düzeltmeler anında veritabanına yansır.</small>
+            <p class="mt-3 small" style="line-height: 1.5;">
+                Gönderici iletişim adresini veya mesaj notlarını düzenledikten sonra sağ alttaki <strong>Değişiklikleri Güncelle</strong> butonuna basarak kaydedebilirsiniz.
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const messageInput = document.getElementById("messageDetail");
+        const charCount = document.getElementById("charCount");
+
+        function updateCount() {
+            if (messageInput) {
+                charCount.textContent = messageInput.value.length;
+            }
+        }
+
+        if (messageInput) {
+            messageInput.addEventListener("input", updateCount);
+            updateCount();
+        }
+    </script>
+}
