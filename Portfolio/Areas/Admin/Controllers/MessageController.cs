@@ -14,18 +14,36 @@ namespace Portfolio.Areas.Admin.Controllers
             _context = context;
         }
 
-        public IActionResult MessagesList()
+        [HttpGet]
+        public IActionResult MessagesList(string? senderSearch, string? subjectSearch)
         {
-            var values = _context.Messages.ToList();
+            var query = _context.Messages.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(senderSearch))
+            {
+                query = query.Where(m => m.NameSurname.Contains(senderSearch));
+                ViewBag.SenderSearch = senderSearch;
+            }
+
+            if (!string.IsNullOrWhiteSpace(subjectSearch))
+            {
+                query = query.Where(m => m.Subject.Contains(subjectSearch));
+                ViewBag.SubjectSearch = subjectSearch;
+            }
+
+            var values = query.OrderByDescending(m => m.SendDate).ToList();
+
             return View(values);
         }
 
+        [HttpGet]
         public IActionResult CreateMessage()
         {
             return View();
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult CreateMessage(Message message)
         { 
             if (string.IsNullOrEmpty(message.NameSurname) || string.IsNullOrEmpty(message.Email) || string.IsNullOrEmpty(message.Subject) || string.IsNullOrEmpty(message.MessageDetail))
@@ -60,15 +78,13 @@ namespace Portfolio.Areas.Admin.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult UpdateMessage(Message message)
         {
             var existingMessage = _context.Messages.Find(message.MessageId);
             if (existingMessage != null)
             {
                 TempData["Success"] = "Mesaj başarıyla güncellendi.";
-                existingMessage.NameSurname = message.NameSurname;
-                existingMessage.Subject = message.Subject;
-                existingMessage.MessageDetail = message.MessageDetail;
                 existingMessage.IsRead = message.IsRead;
                 _context.SaveChanges();
             }
@@ -80,6 +96,8 @@ namespace Portfolio.Areas.Admin.Controllers
             return RedirectToAction("MessagesList");
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult DeleteMessage(int id)
         {
             var value = _context.Messages.Find(id);

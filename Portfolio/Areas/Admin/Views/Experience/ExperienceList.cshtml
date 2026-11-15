@@ -1,36 +1,294 @@
 ﻿@model List<Portfolio.Entities.Experience>
+
 @{
-	ViewData["Title"] = "Deneyimlerim - Yönetim Paneli";
-	Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
+    ViewData["Title"] = "Deneyimlerim - Yönetim Paneli";
+    Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
 }
 
-<link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+@section Styles {
+    <style>
+        .list-card {
+            background: #fff;
+            border: 1px solid var(--border-color, #E5E7EB);
+            border-radius: var(--radius-lg, 14px);
+            box-shadow: var(--shadow-subtle, 0 1px 3px rgba(0,0,0,0.05));
+            overflow: hidden;
+        }
 
-<div class="container">
-    <br /> <br />
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>#</th>
-                <th>Başlık</th>
-                <th>Alt Başlık</th>
-                <th>Tarih</th>
-                <th>Durum</th>
-                <th>Sil</th>
-                <th>Güncelle</th>
-            </tr>
-            @foreach(var item in Model)
-            {
+        .list-card-header {
+            padding: 20px 26px;
+            border-bottom: 1px solid var(--border-color, #E5E7EB);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .header-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .list-card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--pastel-purple, #EEF2FF);
+            color: var(--primary-accent, #4F46E5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .btn-accent {
+            background: var(--primary-accent, #4F46E5);
+            border: 1px solid var(--primary-accent, #4F46E5);
+            color: #fff;
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 9px 18px;
+            font-size: .88rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(130, 118, 217, .25);
+            transition: all .15s ease;
+        }
+
+            .btn-accent:hover {
+                background: var(--primary-accent-hover, #4338CA);
+                color: #fff;
+            }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .88rem;
+            margin: 0;
+        }
+
+            .custom-table th {
+                text-align: left;
+                font-weight: 600;
+                color: #6B7280;
+                font-size: .75rem;
+                text-transform: uppercase;
+                letter-spacing: .03em;
+                padding: 14px 20px;
+                border-bottom: 1px solid var(--border-color, #E5E7EB);
+                background: #FAFBFE;
+                white-space: nowrap;
+            }
+
+            .custom-table td {
+                padding: 14px 20px;
+                border-bottom: 1px solid #F3F4F6;
+                vertical-align: middle;
+                color: #1F2937;
+            }
+
+            .custom-table tr:last-child td {
+                border-bottom: none;
+            }
+
+            .custom-table tr:hover td {
+                background: #F9FAFB;
+            }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 99px;
+            font-size: .75rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #ECFDF5;
+            color: #047857;
+        }
+
+        .status-passive {
+            background: #F3F4F6;
+            color: #6B7280;
+        }
+
+        .table-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .btn-action-edit,
+        .btn-danger-soft {
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: .82rem;
+            padding: 6px 12px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all .15s ease;
+            cursor: pointer;
+        }
+
+        .btn-action-edit {
+            background: var(--primary-accent, #4F46E5);
+            color: #fff;
+            border: 1px solid var(--primary-accent, #4F46E5);
+        }
+
+            .btn-action-edit:hover {
+                background: var(--primary-accent-hover, #4338CA);
+                color: #fff;
+            }
+
+        .btn-danger-soft {
+            background: #FFF1F2;
+            color: #E11D48;
+            border: 1px solid #FFE4E6;
+        }
+
+            .btn-danger-soft:hover {
+                background: #E11D48;
+                color: #fff;
+                border-color: #E11D48;
+            }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+    </style>
+}
+
+<div class="list-card">
+
+    <!-- BAŞLIK -->
+    <div class="list-card-header">
+        <div class="header-title-wrap">
+            <div class="list-card-icon">
+                <i class="bi bi-briefcase"></i>
+            </div>
+
+            <div>
+                <h5 class="mb-0 fw-bold">Deneyimlerim</h5>
+                <small class="text-secondary">
+                    İş ve staj deneyimlerinin listesi.
+                </small>
+            </div>
+        </div>
+
+        <a asp-area="Admin"
+           asp-controller="Experience"
+           asp-action="CreateExperience"
+           class="btn-accent">
+            <i class="bi bi-plus-lg"></i> Yeni Deneyim Ekle
+        </a>
+    </div>
+
+    <!-- TABLO -->
+    <div class="table-responsive">
+        <table class="custom-table">
+            <thead>
                 <tr>
-                    <td>@item.ExperienceId</td>
-                    <td>@item.Title</td>
-                    <td>@item.SideTitle</td>
-                    <td>@item.Duration</td>
-                    <td>@item.IsActive</td>
-                    <td><a href="/Admin/Experience/DeleteExperience/@item.ExperienceId" class="btn btn-danger">Sil</a></td>
-                    <td><a href="/Admin/Experience/UpdateExperience/@item.ExperienceId" class="btn btn-success">Güncelle</a></td>
+                    <th>#</th>
+                    <th>Başlık</th>
+                    <th>Şirket</th>
+                    <th>Alt Başlık</th>
+                    <th>Tarih</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
                 </tr>
-			}
-        </thead>
-    </table>
+            </thead>
+
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-secondary fw-semibold">
+                                #@item.ExperienceId
+                            </td>
+
+                            <td>
+                                <strong>@item.Title</strong>
+                                <div class="text-secondary small">
+                                    @item.WorkType
+                                </div>
+                            </td>
+
+                            <td>@item.CompanyName</td>
+
+                            <td>@item.SideTitle</td>
+
+                            <td class="text-secondary">
+                                <i class="bi bi-calendar3 me-1"></i>
+                                @item.Duration
+                            </td>
+
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="status-pill status-active">
+                                        <i class="bi bi-check-circle"></i> Aktif
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="status-pill status-passive">
+                                        <i class="bi bi-circle"></i> Pasif
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                <div class="table-actions">
+                                    <a asp-area="Admin"
+                                       asp-controller="Experience"
+                                       asp-action="UpdateExperience"
+                                       asp-route-id="@item.ExperienceId"
+                                       class="btn-action-edit">
+                                        <i class="bi bi-pencil"></i> Düzenle
+                                    </a>
+
+                                    <form asp-area="Admin"
+                                          asp-controller="Experience"
+                                          asp-action="DeleteExperience"
+                                          asp-route-id="@item.ExperienceId"
+                                          method="post"
+                                          onsubmit="return confirm('Bu deneyimi silmek istediğinize emin misiniz?');">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit" class="btn-danger-soft">
+                                            <i class="bi bi-trash3"></i> Sil
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-secondary">
+                            <i class="bi bi-inbox display-6 d-block mb-2 text-muted"></i>
+                            Henüz deneyim kaydı bulunmuyor.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </div>

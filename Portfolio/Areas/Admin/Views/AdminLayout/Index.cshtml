@@ -431,16 +431,18 @@
             <a href="/Admin/Education/Index" class="sidebar-link @Active("Education")">
                 <i class="bi bi-mortarboard"></i><span>Eğitim</span>
             </a>
-            <a href="/Admin/Deneyimler/DeneyimListesi" class="sidebar-link @Active("Deneyimler")">
+            <a href="/Admin/Experience/ExperienceList" class="sidebar-link @Active("Experience")">
                 <i class="bi bi-briefcase"></i><span>Deneyimler</span>
             </a>
-            <a href="/Admin/Skill/Index" class="sidebar-link @Active("Skill")">
+            <a href="/Admin/Skill/SkillList" class="sidebar-link @Active("Skill")">
                 <i class="bi bi-code-slash"></i><span>Yetenekler</span>
             </a>
             <a href="/Admin/Project/Index" class="sidebar-link @Active("Project")">
                 <i class="bi bi-grid"></i><span>Projeler</span>
             </a>
-
+            <a href="/Admin/Cv/UploadCv" class="sidebar-link @Active("Cv")">
+                <i class="bi bi-file-earmark-arrow-up"></i><span>CV Güncelle</span>
+            </a>
             <div class="nav-group-title">İletişim & Sistem</div>
             <a href="/Admin/Message/MessagesList" class="sidebar-link @Active("Message")">
                 <i class="bi bi-envelope"></i><span>Mesajlar</span>
@@ -483,8 +485,8 @@
 
                 <div class="dropdown">
                     <button class="nav-user-btn" data-bs-toggle="dropdown" aria-expanded="false">
-                        <div class="user-avatar">MY</div>
-                        <span class="fw-semibold d-none d-md-inline" style="font-size: 0.85rem;">Murat Yücedağ</span>
+                        <div class="user-avatar">AK</div>
+                        <span class="fw-semibold d-none d-md-inline" style="font-size: 0.85rem;">Abdulsamet KIR</span>
                         <i class="bi bi-chevron-down small text-secondary d-none d-md-inline"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
@@ -531,7 +533,7 @@
 
         <!-- FOOTER -->
         <footer class="admin-footer">
-            <span>© @DateTime.Now.Year Poyraz. Portfolio Admin — Tüm hakları saklıdır.</span>
+            <span>© @DateTime.Now.Year Abdulsamet KIR. Portfolio Admin — Tüm hakları saklıdır.</span>
             <span>
                 <a href="/" target="_blank">Siteyi Görüntüle</a>
                 <span class="mx-2">•</span>
@@ -542,7 +544,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="/js/site.js?v=@DateTime.Now.Ticks"></script>
     <script>
         function toggleSidebar() {
             document.body.classList.toggle("sidebar-open");

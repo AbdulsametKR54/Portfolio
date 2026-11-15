@@ -51,6 +51,107 @@
             flex-shrink: 0;
         }
 
+        /* ========== FİLTRE VE ARAMA ÇUBUĞU ========== */
+        .filter-toolbar {
+            padding: 16px 26px;
+            background: #FAFBFE;
+            border-bottom: 1px solid var(--border-color, #E5E7EB);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .backend-search-form {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .search-box-wrap {
+            position: relative;
+            min-width: 190px;
+            flex: 1;
+            max-width: 260px;
+        }
+
+            .search-box-wrap i {
+                position: absolute;
+                left: 12px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #9CA3AF;
+                pointer-events: none;
+                font-size: 0.85rem;
+            }
+
+            .search-box-wrap input {
+                padding-left: 34px;
+                border-radius: 10px;
+                border: 1px solid #DCE1ED;
+                font-size: 0.84rem;
+                height: 38px;
+            }
+
+        .client-actions-group {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .status-pill-group {
+            display: inline-flex;
+            background: #EDF0F7;
+            padding: 3px;
+            border-radius: 10px;
+            gap: 2px;
+        }
+
+        .btn-status-filter {
+            border: none;
+            background: transparent;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #64748B;
+            border-radius: 8px;
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+
+            .btn-status-filter.active {
+                background: #fff;
+                color: var(--primary-accent, #4F46E5);
+                box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            }
+
+        .btn-sort-toggle {
+            height: 38px;
+            padding: 0 14px;
+            border-radius: 10px;
+            border: 1px solid #DCE1ED;
+            background: #fff;
+            color: #374151;
+            font-size: 0.84rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+            .btn-sort-toggle:hover {
+                background: #F8F9FD;
+                color: var(--primary-accent, #4F46E5);
+                border-color: #C7D2FE;
+            }
+
+        /* ========== TABLO VE BUTONLAR ========== */
         .custom-table {
             width: 100%;
             border-collapse: collapse;
@@ -157,7 +258,7 @@
                 color: #fff;
             }
 
-        .btn-action-delete {
+        .btn-danger-soft {
             background: #FFF1F2;
             color: #E11D48;
             border: 1px solid #FFE4E6;
@@ -172,7 +273,7 @@
             transition: all .15s ease;
         }
 
-            .btn-action-delete:hover {
+            .btn-danger-soft:hover {
                 background: #E11D48;
                 color: #fff;
                 border-color: #E11D48;
@@ -199,28 +300,6 @@
                 color: #fff;
             }
 
-        .btn-danger-soft {
-            background: #FFF1F2;
-            color: #E11D48;
-            border: 1px solid #FFE4E6;
-            border-radius: 8px;
-            font-weight: 500;
-            font-size: 0.82rem;
-            padding: 6px 12px;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: all .15s ease;
-            line-height: 1.5;
-        }
-
-            .btn-danger-soft:hover {
-                background: #E11D48;
-                color: #fff;
-                border-color: #E11D48;
-            }
-
         .table-responsive {
             overflow-x: auto;
         }
@@ -244,9 +323,50 @@
         </a>
     </div>
 
+    <!-- FİLTRE & ARAMA ALANI -->
+    <div class="filter-toolbar">
+        <!-- 1. BACKEND'E GİDEN GET ARAMA FORMU -->
+        <form asp-area="Admin" asp-controller="Message" asp-action="MessagesList" method="get" class="backend-search-form">
+            <div class="search-box-wrap">
+                <i class="bi bi-person"></i>
+                <input type="text" name="senderSearch" class="form-control" placeholder="Gönderen kişi..." value="@ViewBag.SenderSearch" />
+            </div>
+
+            <div class="search-box-wrap">
+                <i class="bi bi-chat-left-text"></i>
+                <input type="text" name="subjectSearch" class="form-control" placeholder="Konu başlığı..." value="@ViewBag.SubjectSearch" />
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="height: 38px; border-radius: 10px; padding: 0 16px; font-size: 0.84rem; font-weight: 600;">
+                <i class="bi bi-search me-1"></i> Filtrele
+            </button>
+
+            @if (!string.IsNullOrEmpty(ViewBag.SenderSearch) || !string.IsNullOrEmpty(ViewBag.SubjectSearch))
+            {
+                <a asp-area="Admin" asp-controller="Message" asp-action="MessagesList" class="btn btn-light border" style="height: 38px; border-radius: 10px; display: inline-flex; align-items: center; font-size: 0.84rem;" title="Filtreleri Temizle">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            }
+        </form>
+
+        <!-- 2. CLIENT-SIDE (JS) KONTROLLERİ: OKUNDU DURUMU & TARİH SIRALAMA -->
+        <div class="client-actions-group">
+            <div class="status-pill-group">
+                <button type="button" class="btn-status-filter active" data-filter="all">Tümü</button>
+                <button type="button" class="btn-status-filter" data-filter="unread">Okunmamış</button>
+                <button type="button" class="btn-status-filter" data-filter="read">Okunmuş</button>
+            </div>
+
+            <button type="button" id="btnSortDate" class="btn-sort-toggle" data-sort="desc">
+                <i class="bi bi-sort-down"></i>
+                <span id="sortLabel">En Yeni İlk</span>
+            </button>
+        </div>
+    </div>
+
     <!-- TABLO -->
     <div class="table-responsive">
-        <table class="custom-table">
+        <table class="custom-table" id="messagesTable">
             <thead>
                 <tr>
                     <th style="width: 60px;">#</th>
@@ -257,12 +377,15 @@
                     <th class="text-end">İşlemler</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody id="messagesTableBody">
                 @if (Model != null && Model.Any())
                 {
                     foreach (var item in Model)
                     {
-                        <tr>
+                        <tr class="message-row"
+                            data-read="@item.IsRead.ToString().ToLower()"
+                            data-date="@item.SendDate.ToString("yyyy-MM-ddTHH:mm:ss")">
+
                             <td class="text-secondary fw-semibold">#@item.MessageId</td>
                             <td>
                                 <div class="sender-info">
@@ -277,7 +400,7 @@
                                 <span class="fw-medium">@item.Subject</span>
                             </td>
                             <td class="text-secondary" style="font-size: 0.82rem;">
-                                <i class="bi bi-calendar3 me-1"></i>@item.SendDate.ToString("dd.MM.yyyy")
+                                <i class="bi bi-calendar3 me-1"></i>@item.SendDate.ToString("dd.MM.yyyy HH:mm")
                             </td>
                             <td>
                                 @if (item.IsRead)
@@ -295,13 +418,12 @@
                             </td>
                             <td>
                                 <div class="table-actions">
-                                    <a asp-area="Admin" asp-controller="Message" asp-action="DetailMessage" asp-route-id="@item.MessageId"
-                                       class="btn-action-open" title="Mesajı İncele">
+                                    <a asp-area="Admin" asp-controller="Message" asp-action="DetailMessage" asp-route-id="@item.MessageId" class="btn-action-open" title="Mesajı İncele">
                                         <i class="bi bi-envelope-open"></i> Oku
                                     </a>
                                     <a asp-area="Admin" asp-controller="Message" asp-action="DeleteMessage" asp-route-id="@item.MessageId"
                                        class="btn-danger-soft btn-delete"
-                                       data-item-name="@item.NameSurname adlı kişinin mesajını" title="Mesajı Sil">
+                                       data-item-name="@item.NameSurname adlı kişinin mesajını">
                                         <i class="bi bi-trash3"></i> Sil
                                     </a>
                                 </div>
@@ -311,14 +433,94 @@
                 }
                 else
                 {
-                    <tr>
+                    <tr id="emptyInitialRow">
                         <td colspan="6" class="text-center py-5 text-secondary">
                             <i class="bi bi-envelope-x display-6 d-block mb-2 text-muted"></i>
-                            Henüz gelen bir mesaj bulunmuyor.
+                            Kriterlere uygun mesaj bulunamadı.
                         </td>
                     </tr>
                 }
             </tbody>
         </table>
+
+        <!-- Filtre sonucu boş kalırsa çıkacak uyarı -->
+        <div id="noStatusResultsAlert" class="text-center py-5 text-secondary" style="display: none;">
+            <i class="bi bi-filter-circle display-6 d-block mb-2 text-muted"></i>
+            Seçilen duruma ait gösterilecek mesaj bulunmuyor.
+        </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const statusButtons = document.querySelectorAll(".btn-status-filter");
+            const sortBtn = document.getElementById("btnSortDate");
+            const sortLabel = document.getElementById("sortLabel");
+            const sortIcon = sortBtn.querySelector("i");
+            const tbody = document.getElementById("messagesTableBody");
+            const noResults = document.getElementById("noStatusResultsAlert");
+
+            let currentStatus = "all";
+            let sortOrder = "desc";
+
+            // 1. Durum Filtresi (Okunmuş / Okunmamış / Tümü)
+            function applyStatusFilter() {
+                const rows = document.querySelectorAll(".message-row");
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const rowRead = row.getAttribute("data-read") === "true";
+                    let match = true;
+
+                    if (currentStatus === "read") match = (rowRead === true);
+                    if (currentStatus === "unread") match = (rowRead === false);
+
+                    if (match) {
+                        row.style.display = "";
+                        visibleCount++;
+                    } else {
+                        row.style.display = "none";
+                    }
+                });
+
+                if (noResults) {
+                    noResults.style.display = (visibleCount === 0 && rows.length > 0) ? "block" : "none";
+                }
+            }
+
+            statusButtons.forEach(btn => {
+                btn.addEventListener("click", function () {
+                    statusButtons.forEach(b => b.classList.remove("active"));
+                    this.classList.add("active");
+                    currentStatus = this.getAttribute("data-filter");
+                    applyStatusFilter();
+                });
+            });
+
+            // 2. Tarih Sıralaması (Desc / Asc Toggle)
+            sortBtn.addEventListener("click", function () {
+                const rows = Array.from(document.querySelectorAll(".message-row"));
+                if (rows.length === 0) return;
+
+                if (sortOrder === "desc") {
+                    sortOrder = "asc";
+                    sortLabel.textContent = "En Eski İlk";
+                    sortIcon.className = "bi bi-sort-up";
+                } else {
+                    sortOrder = "desc";
+                    sortLabel.textContent = "En Yeni İlk";
+                    sortIcon.className = "bi bi-sort-down";
+                }
+
+                rows.sort((a, b) => {
+                    const dateA = new Date(a.getAttribute("data-date"));
+                    const dateB = new Date(b.getAttribute("data-date"));
+                    return sortOrder === "desc" ? (dateB - dateA) : (dateA - dateB);
+                });
+
+                rows.forEach(row => tbody.appendChild(row));
+            });
+        });
+    </script>
+}

@@ -1,0 +1,124 @@
+﻿@{
+    ViewData["Title"] = "CV Güncelleme";
+    Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
+}
+
+<style>
+    .cv-card {
+        background: #fff;
+        border: 1px solid #E5E7EB;
+        border-radius: 14px;
+        padding: 26px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .file-dropzone {
+        border: 2px dashed #C7D2FE;
+        border-radius: 12px;
+        padding: 40px 20px;
+        text-align: center;
+        background: #FAFBFE;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .file-dropzone:hover {
+            border-color: #4F46E5;
+            background: #EEF2FF;
+        }
+
+    .status-badge-ok {
+        background: #ECFDF5;
+        color: #047857;
+        padding: 4px 10px;
+        border-radius: 99px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .status-badge-missing {
+        background: #FFF1F2;
+        color: #E11D48;
+        padding: 4px 10px;
+        border-radius: 99px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+</style>
+
+<div class="container-fluid py-3">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="cv-card">
+                <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
+                    <div>
+                        <h4 class="fw-bold mb-1">CV (Özgeçmiş) Yönetimi</h4>
+                        <p class="text-secondary small mb-0">Ziyaretçilerin siteden indireceği güncel PDF dosyasını buradan yükleyebilirsiniz.</p>
+                    </div>
+                    <div style="width: 48px; height: 48px; border-radius: 12px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                    </div>
+                </div>
+
+                <!-- Mevcut CV Durumu -->
+                <div class="p-3 rounded-3 mb-4" style="background: #F8F9FD; border: 1px solid #E9ECF4;">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                        <div>
+                            <span class="text-secondary small d-block">Mevcut Dosya Durumu</span>
+                            @if (ViewBag.CvExists == true)
+                            {
+                                <span class="status-badge-ok mt-1 d-inline-block">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Dosya Mevcut
+                                </span>
+                                <small class="text-muted ms-2">Son Yükleme: @ViewBag.LastModified (@ViewBag.FileSize)</small>
+                            }
+                            else
+                            {
+                                <span class="status-badge-missing mt-1 d-inline-block">
+                                    <i class="bi bi-x-circle-fill me-1"></i> Henüz Dosya Bulunmuyor
+                                </span>
+                            }
+                        </div>
+                        @if (ViewBag.CvExists == true)
+                        {
+                            <a href="/cv/Abdulsamet-CV.pdf?v=@DateTime.Now.Ticks" target="_blank" class="btn btn-outline-secondary btn-sm rounded-3">
+                                <i class="bi bi-eye me-1"></i> Mevcut CV'yi Gör
+                            </a>
+                        }
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <form asp-area="Admin" asp-controller="Cv" asp-action="UploadCv" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold small text-secondary">Yeni PDF Dosyası</label>
+                        <div class="file-dropzone" onclick="document.getElementById('cvFile').click();">
+                            <i class="bi bi-cloud-arrow-up display-5 text-primary mb-2 d-block"></i>
+                            <div class="fw-semibold text-dark mb-1" id="fileLabel">Dosya seçmek için tıklayın</div>
+                            <small class="text-muted">Sadece .pdf uzantılı dosyalar kabul edilir</small>
+                            <input type="file" id="cvFile" name="cvFile" accept=".pdf" class="d-none" onchange="updateFileName(this)" required />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary px-4 py-2" style="background: #4F46E5; border-color: #4F46E5; border-radius: 10px; font-weight: 600;">
+                            <i class="bi bi-upload me-2"></i> Yeni CV'yi Kaydet
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateFileName(input) {
+        if (input.files && input.files[0]) {
+            const fileName = input.files[0].name;
+            const fileSize = (input.files[0].size / 1024).toFixed(1) + ' KB';
+            document.getElementById('fileLabel').innerHTML = `<i class="bi bi-file-pdf text-danger me-1"></i> ${fileName} (${fileSize})`;
+        }
+    }
+</script>

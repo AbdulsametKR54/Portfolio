@@ -8,6 +8,15 @@
     int unreadCount = ViewBag.unreadMessages ?? 0;
     int readPercent = total > 0 ? (int)Math.Round(readCount * 100.0 / total) : 0;
     int unreadPercent = total > 0 ? 100 - readPercent : 0;
+
+    // Substring çökmesini engelleyen güvenli baş harf fonksiyonu
+    string GetInitials(string fullName)
+    {
+        if (string.IsNullOrWhiteSpace(fullName)) return "??";
+        var parts = fullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 1) return parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpper();
+        return $"{parts[0][0]}{parts[^1][0]}".ToUpper();
+    }
 }
 
 <style>
@@ -282,6 +291,16 @@
             background: #fafafa;
         }
 
+    /* Tıklanabilir satır efekti */
+    .table-row-clickable {
+        cursor: pointer;
+        transition: background 0.15s ease;
+    }
+
+        .table-row-clickable:hover td {
+            background: #f4f6fc !important;
+        }
+
     .avatar {
         width: 32px;
         height: 32px;
@@ -292,8 +311,9 @@
         align-items: center;
         justify-content: center;
         font-weight: 600;
-        font-size: 13px;
+        font-size: 12px;
         margin-right: 10px;
+        flex-shrink: 0;
     }
 
     .name-cell {
@@ -377,11 +397,13 @@
             color: #1f2937;
             text-decoration: none;
             font-size: 14px;
+            transition: all 0.15s ease;
         }
 
             .quick-links a:hover {
                 border-color: #4f46e5;
                 background: #f5f7ff;
+                color: #4f46e5;
             }
 </style>
 
@@ -393,7 +415,9 @@
             <h1>Dashboard</h1>
             <p>Hoş geldiniz! Portfolyo sitenizin genel durumu aşağıda.</p>
         </div>
-        <a href="/Admin/Message/MessagesList" class="dash-btn">✉ Tüm Mesajlar</a>
+        <a asp-area="Admin" asp-controller="Message" asp-action="MessagesList" class="dash-btn">
+            <i class="bi bi-envelope me-1"></i> Tüm Mesajlar
+        </a>
     </div>
 
     <!-- İstatistik kartları -->
@@ -464,9 +488,12 @@
         </div>
     </div>
 
-    <!-- Hızlı mesaj listesi (statik) -->
+    <!-- Son Mesajlar Tablosu (Tıklanabilir) -->
     <div class="dash-card" style="margin-bottom:20px;">
-        <h3>Son Mesajlar <a href="#">Tümünü gör →</a></h3>
+        <h3>
+            Son Mesajlar
+            <a asp-area="Admin" asp-controller="Message" asp-action="MessagesList">Tümünü gör →</a>
+        </h3>
         <div class="table-scroll">
             <table class="dash-table">
                 <thead>
@@ -478,13 +505,38 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var item in Model)
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model.Take(5))
+                        {
+                            <tr class="table-row-clickable"
+                                onclick="window.location.href='@Url.Action("DetailMessage", "Message", new { area = "Admin", id = item.MessageId })'"
+                                title="Mesaj detayını açmak için tıklayın">
+                                <td>
+                                    <div class="name-cell">
+                                        <span class="avatar">@GetInitials(item.NameSurname)</span>
+                                        <div>
+                                            @item.NameSurname
+                                            <div class="muted">@item.Email</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@item.Subject</td>
+                                <td class="muted">@item.SendDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>
+                                    <span class="badge @(item.IsRead ? "badge-read" : "badge-unread")">
+                                        @(item.IsRead ? "Okundu" : "Okunmadı")
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
                     {
                         <tr>
-                            <td><div class="name-cell"><span class="avatar">@item.NameSurname?.Substring(0,2)</span><div>@item.NameSurname<div class="muted">@item.Email</div></div></div></td>
-                            <td>@item.Subject</td>
-                            <td class="muted">@item.SendDate</td>
-                            <td><span class="badge badge-unread">@(item.IsRead ? "Okundu" : "Okunmadı")</span></td>
+                            <td colspan="4" class="text-center py-4 muted">
+                                Henüz gelen mesaj bulunmuyor.
+                            </td>
                         </tr>
                     }
                 </tbody>
@@ -492,7 +544,7 @@
         </div>
     </div>
 
-    <!-- Son aktiviteler + Hızlı erişim (statik) -->
+    <!-- Son aktiviteler + Hızlı erişim -->
     <div class="dash-grid dash-main">
         <div class="dash-card">
             <h3>Son Aktiviteler</h3>
@@ -507,16 +559,14 @@
         <div class="dash-card">
             <h3>Hızlı Erişim</h3>
             <div class="quick-links">
-                <a href="#">📁 Projeler</a>
-                <a href="#">🛠 Yetenekler</a>
-                <a href="#">💼 Deneyimler</a>
-                <a href="#">🎓 Eğitim</a>
-                <a href="#">👤 Hakkımda</a>
-                <a href="#">✉ Mesajlar</a>
+                <a asp-area="Admin" asp-controller="Project" asp-action="Index">📁 Projeler</a>
+                <a asp-area="Admin" asp-controller="Skill" asp-action="Index">🛠 Yetenekler</a>
+                <a asp-area="Admin" asp-controller="Deneyimler" asp-action="DeneyimListesi">💼 Deneyimler</a>
+                <a asp-area="Admin" asp-controller="Education" asp-action="Index">🎓 Eğitim</a>
+                <a asp-area="Admin" asp-controller="About" asp-action="Index">👤 Hakkımda</a>
+                <a asp-area="Admin" asp-controller="Message" asp-action="MessagesList">✉ Mesajlar</a>
             </div>
         </div>
     </div>
 
 </div>
-
-

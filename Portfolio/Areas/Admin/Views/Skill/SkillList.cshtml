@@ -1,0 +1,313 @@
+﻿@model List<Portfolio.Entities.Skill>
+
+@{
+    ViewData["Title"] = "Yetenek Listesi";
+    Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
+}
+
+@section Styles {
+    <style>
+        .list-card {
+            background: #fff;
+            border: 1px solid var(--border-color, #E5E7EB);
+            border-radius: var(--radius-lg, 14px);
+            box-shadow: var(--shadow-subtle, 0 1px 3px rgba(0,0,0,0.05));
+            overflow: hidden;
+        }
+
+        .list-card-header {
+            padding: 20px 26px;
+            border-bottom: 1px solid var(--border-color, #E5E7EB);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .header-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .list-card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--pastel-purple, #EEF2FF);
+            color: var(--primary-accent, #4F46E5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            margin: 0;
+        }
+
+            .custom-table th {
+                text-align: left;
+                font-weight: 600;
+                color: #6B7280;
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: .03em;
+                padding: 14px 20px;
+                border-bottom: 1px solid var(--border-color, #E5E7EB);
+                background: #FAFBFE;
+                white-space: nowrap;
+            }
+
+            .custom-table td {
+                padding: 14px 20px;
+                border-bottom: 1px solid #F3F4F6;
+                vertical-align: middle;
+                color: #1F2937;
+            }
+
+            .custom-table tr:last-child td {
+                border-bottom: none;
+            }
+
+            .custom-table tr:hover td {
+                background: #F9FAFB;
+            }
+
+        .skill-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .skill-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+
+        .skill-description {
+            color: #6B7280;
+            font-size: 0.82rem;
+            min-width: 180px;
+            max-width: 280px;
+        }
+
+        .skill-chip {
+            display: inline-flex;
+            align-items: center;
+            background: #F3F4F6;
+            color: #4B5563;
+            border: 1px solid #E5E7EB;
+            border-radius: 6px;
+            padding: 4px 8px;
+            margin: 2px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .table-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .btn-action-edit,
+        .btn-danger-soft {
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.82rem;
+            padding: 6px 12px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all .15s ease;
+            cursor: pointer;
+        }
+
+        .btn-action-edit {
+            background: var(--primary-accent, #4F46E5);
+            color: #fff;
+            border: 1px solid var(--primary-accent, #4F46E5);
+        }
+
+            .btn-action-edit:hover {
+                background: var(--primary-accent-hover, #4338CA);
+                color: #fff;
+            }
+
+        .btn-danger-soft {
+            background: #FFF1F2;
+            color: #E11D48;
+            border: 1px solid #FFE4E6;
+        }
+
+            .btn-danger-soft:hover {
+                background: #E11D48;
+                color: #fff;
+                border-color: #E11D48;
+            }
+
+        .btn-accent {
+            background: var(--primary-accent, #4F46E5);
+            border: 1px solid var(--primary-accent, #4F46E5);
+            color: #fff;
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 9px 18px;
+            font-size: 0.88rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(130, 118, 217, 0.25);
+            transition: all .15s ease;
+        }
+
+            .btn-accent:hover {
+                background: var(--primary-accent-hover, #4338CA);
+                color: #fff;
+            }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+    </style>
+}
+
+<div class="list-card">
+
+    <!-- BAŞLIK -->
+    <div class="list-card-header">
+        <div class="header-title-wrap">
+            <div class="list-card-icon">
+                <i class="bi bi-code-slash"></i>
+            </div>
+
+            <div>
+                <h5 class="mb-0 fw-bold">Yetenek Grupları</h5>
+                <small class="text-secondary">
+                    Portföyde gösterilen teknik yeteneklerin listesi.
+                </small>
+            </div>
+        </div>
+
+        <a asp-area="Admin"
+           asp-controller="Skill"
+           asp-action="SkillAdd"
+           class="btn-accent">
+            <i class="bi bi-plus-lg"></i> Yeni Yetenek Ekle
+        </a>
+    </div>
+
+    <!-- TABLO -->
+    <div class="table-responsive">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th style="width: 60px;">#</th>
+                    <th>Başlık</th>
+                    <th>Açıklama</th>
+                    <th>Teknolojiler</th>
+                    <th>Sıra</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        var skillList = System.Text.Json.JsonSerializer
+                        .Deserialize<List<string>>(item.Skills ?? "[]")
+                        ?? new List<string>();
+
+                        <tr>
+                            <td class="text-secondary fw-semibold">
+                                #@item.SkillId
+                            </td>
+
+                            <td>
+                                <div class="skill-title">
+                                    <span class="skill-icon @item.IconBackgroundClass">
+                                        <i class="@item.IconClass"></i>
+                                    </span>
+                                    <span>@item.Title</span>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="skill-description">
+                                    @item.Description
+                                </div>
+                            </td>
+
+                            <td>
+                                @foreach (var skill in skillList)
+                                {
+                                    <span class="skill-chip">@skill</span>
+                                }
+                            </td>
+
+                            <td class="text-secondary fw-semibold">
+                                @item.DisplayOrder
+                            </td>
+
+                            <td>
+                                <div class="table-actions">
+                                    <a asp-area="Admin"
+                                       asp-controller="Skill"
+                                       asp-action="SkillUpdate"
+                                       asp-route-id="@item.SkillId"
+                                       class="btn-action-edit"
+                                       title="Düzenle">
+                                        <i class="bi bi-pencil"></i> Düzenle
+                                    </a>
+
+                                    <form asp-area="Admin"
+                                          asp-controller="Skill"
+                                          asp-action="SkillDelete"
+                                          asp-route-id="@item.SkillId"
+                                          method="post"
+                                          class="delete-form"
+                                          data-item-name="@item.Title">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit" class="btn-danger-soft">
+                                            <i class="bi bi-trash3"></i> Sil
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-secondary">
+                            <i class="bi bi-inbox display-6 d-block mb-2 text-muted"></i>
+                            Henüz yetenek kaydı bulunmuyor.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

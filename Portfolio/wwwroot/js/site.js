@@ -1,16 +1,12 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+﻿document.addEventListener("DOMContentLoaded", function () {
+    console.log("site.js başarıyla yüklendi.");
 
-// Write your JavaScript code.
-document.addEventListener("DOMContentLoaded", function () {
-
-    // 1. GLOBAL SİLME ONAYI (.btn-delete)
+    // 1. SİLME ONAYI (.btn-delete)
     document.addEventListener("click", function (e) {
         const deleteBtn = e.target.closest(".btn-delete");
         if (!deleteBtn) return;
 
         e.preventDefault();
-
         const targetUrl = deleteBtn.getAttribute("href");
         if (!targetUrl || targetUrl === "#") return;
 
@@ -39,9 +35,9 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-    // 2. SABİT BAŞARI ALERTI (İçi boş değilse direkt çalışır)
-    const isSuccess = document.body.getAttribute("data-swal-success");
-    if (isSuccess && isSuccess.trim() !== "" && isSuccess !== "null") {
+    // 2. BAŞARI BİLDİRİMİ (TempData["Success"])
+    const successVal = document.body.getAttribute("data-swal-success");
+    if (successVal && successVal.trim() !== "" && successVal !== "null") {
         Swal.fire({
             title: "İşlem başarıyla tamamlandı",
             icon: "success",
@@ -53,16 +49,16 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 3. BACKEND'DEN GELEN DİNAMİK HATA ALERTI
-    const errorMsg = document.body.getAttribute("data-swal-error");
-    if (errorMsg && errorMsg.trim() !== "" && errorMsg !== "null") {
+    // 3. HATA BİLDİRİMİ (TempData["Error"])
+    const errorVal = document.body.getAttribute("data-swal-error");
+    if (errorVal && errorVal.trim() !== "" && errorVal !== "null") {
         Swal.fire({
             icon: "error",
             title: "Oops...",
-            text: errorMsg,
-            footer: '<button onclick="window.location.reload();" style="background: #EEF2FF; color: #4F46E5; border: 1px solid #C7D2FE; padding: 6px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer;"><i class="bi bi-arrow-clockwise"></i> Sayfayı Yenile</button>'            confirmButtonColor: "#E11D48",
+            text: errorVal,
+            footer: '<a href="javascript:void(0);" onclick="window.location.reload();" style="color: #4F46E5; font-weight: 600; text-decoration: none;"><i class="bi bi-arrow-clockwise"></i> Sayfayı Yenile</a>',
+            confirmButtonColor: "#E11D48",
             confirmButtonText: "Kapat"
         });
     }
-
 });

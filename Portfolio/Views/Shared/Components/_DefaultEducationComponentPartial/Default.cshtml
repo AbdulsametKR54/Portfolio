@@ -1,0 +1,87 @@
+﻿@model List<Portfolio.Entities.Education>
+
+<!-- Education Section -->
+<section id="education" style="background-color: var(--bg-secondary);">
+    <div class="container">
+        <div class="text-center mb-5 reveal-on-scroll">
+            <span class="section-eyebrow">AKADEMİK YOLCULUĞUM</span>
+            <h2 class="section-title">Eğitim Hayatım</h2>
+            <p class="section-subtitle">Yazılım dünyasına uzanan yolculuğumun akademik temelleri.</p>
+        </div>
+
+        <div class="timeline-container">
+            @if (Model != null && Model.Any())
+            {
+                var badgeColors = new[] { "bg-icon-purple", "bg-icon-mint", "bg-icon-blue", "bg-icon-peach" };
+
+                for (int i = 0; i < Model.Count; i++)
+                {
+                    var item = Model[i];
+                    var isEven = (i % 2 == 0); // Çift indis: sol kart, Tek indis: sağ kart
+                    var badgeColor = badgeColors[i % badgeColors.Length];
+
+                    if (isEven)
+                    {
+                        <!-- Kart Solda, Boşluk Sağda -->
+                        <div class="timeline-item row align-items-center g-4 reveal-on-scroll">
+                            <div class="col-lg-6 timeline-left order-2 order-lg-1">
+                                <div class="timeline-content-card">
+                                    @if (!string.IsNullOrWhiteSpace(item.Duration))
+                                    {
+                                        <span class="badge-year @badgeColor mb-2">
+                                            <i class="bi bi-calendar3"></i> @item.Duration
+                                        </span>
+                                    }
+                                    <h4 class="fs-5 fw-bold mb-1">@item.Title</h4>
+                                    <div class="text-primary fw-semibold small mb-2">@item.SubTitle</div>
+                                    <p class="text-secondary small mb-0" style="line-height: 1.6;">
+                                        @item.Description
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="timeline-marker">
+                                <i class="bi bi-mortarboard"></i>
+                            </div>
+                            <div class="col-lg-6 timeline-right order-1 order-lg-2 d-none d-lg-block">
+                                <!-- Zikzak dengesi için boş kolon -->
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Boşluk Solda, Kart Sağda -->
+                        <div class="timeline-item row align-items-center g-4 reveal-on-scroll">
+                            <div class="col-lg-6 timeline-left d-none d-lg-block">
+                                <!-- Zikzak dengesi için boş kolon -->
+                            </div>
+                            <div class="timeline-marker">
+                                <i class="bi bi-book"></i>
+                            </div>
+                            <div class="col-lg-6 timeline-right">
+                                <div class="timeline-content-card">
+                                    @if (!string.IsNullOrWhiteSpace(item.Duration))
+                                    {
+                                        <span class="badge-year @badgeColor mb-2">
+                                            <i class="bi bi-calendar3"></i> @item.Duration
+                                        </span>
+                                    }
+                                    <h4 class="fs-5 fw-bold mb-1">@item.Title</h4>
+                                    <div class="text-primary fw-semibold small mb-2">@item.SubTitle</div>
+                                    <p class="text-secondary small mb-0" style="line-height: 1.6;">
+                                        @item.Description
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <p class="text-secondary small mb-0">Henüz eğitim bilgisi eklenmemiştir.</p>
+                </div>
+            }
+        </div>
+    </div>
+</section>
