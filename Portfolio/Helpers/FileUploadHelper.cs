@@ -70,7 +70,7 @@ namespace Portfolio.Helpers
             if (!await ValidateFileContentAsync(file))
                 return null;
             
-            if (folder != "project" && folder != "about")
+            if (folder != "project" && folder != "herosection")
                 return null;
 
             string fileName = GenerateUniqueFileName(file);

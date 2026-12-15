@@ -1,0 +1,487 @@
+﻿@model Portfolio.Entities.About
+
+@{
+    ViewData["Title"] = "Hakkımda Düzenle";
+    Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
+}
+
+@section Styles {
+    <style>
+        .about-editor {
+            background: #F5F6FA;
+            min-height: 100%;
+            padding: 30px;
+            border-radius: 16px;
+            color: #25243A;
+        }
+
+        /* ANA YERLEŞİM */
+        .about-editor-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 220px;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .about-editor-main {
+            min-width: 0;
+        }
+
+        .about-editor-header {
+            margin-bottom: 28px;
+        }
+
+            .about-editor-header h3 {
+                font-weight: 750;
+                letter-spacing: -0.5px;
+                margin-bottom: 7px;
+            }
+
+            .about-editor-header p {
+                color: #77788A;
+                margin: 0;
+                font-size: 14px;
+            }
+
+        /* FORM KARTLARI */
+        .about-editor-card {
+            background: #FFFFFF;
+            border: 1px solid #E9E9F0;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 5px 20px rgba(35, 32, 70, .035);
+            margin-bottom: 22px;
+        }
+
+        .about-editor-card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #EEEEF3;
+        }
+
+        .about-editor-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: #F0EDFF;
+            color: #7965D5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .about-editor-card-title h5 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .about-editor-card-title small {
+            color: #858598;
+            font-size: 12px;
+        }
+
+        /* FORM ELEMANLARI */
+        .about-editor .form-label {
+            color: #44445A;
+            font-size: 13px;
+            font-weight: 650;
+            margin-bottom: 8px;
+        }
+
+        .about-editor .form-control {
+            border: 1px solid #E3E3EC;
+            border-radius: 10px;
+            padding: 11px 13px;
+            font-size: 13px;
+            color: #303044;
+            background: #FCFCFE;
+            box-shadow: none;
+            transition: .2s;
+        }
+
+            .about-editor .form-control:focus {
+                border-color: #9482E8;
+                background: #FFFFFF;
+                box-shadow: 0 0 0 3px rgba(148, 130, 232, .12);
+            }
+
+        .about-editor textarea.form-control {
+            resize: vertical;
+            min-height: 180px;
+            line-height: 1.7;
+        }
+
+        .about-editor .form-control::placeholder {
+            color: #B0B0BE;
+        }
+
+        .about-editor .field-hint {
+            color: #9999A8;
+            font-size: 11px;
+            margin-top: 6px;
+        }
+
+        .about-editor .validation-error {
+            color: #E34D65;
+            font-size: 11px;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* KAYDET BUTONU */
+        .about-editor-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .about-save-btn {
+            border: 0;
+            background: #7965D5;
+            color: #FFFFFF;
+            border-radius: 10px;
+            padding: 11px 20px;
+            font-size: 13px;
+            font-weight: 650;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: .2s;
+        }
+
+            .about-save-btn:hover {
+                background: #6651C5;
+                transform: translateY(-1px);
+            }
+
+        /* PROFİL FOTOĞRAFI */
+        .about-photo-card {
+            width: 220px;
+            background: #FFFFFF;
+            border: 1px solid #E9E9F0;
+            border-radius: 16px;
+            padding: 18px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(35, 32, 70, .035);
+        }
+
+        .about-photo-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #F0EDFF;
+            margin-bottom: 12px;
+            background: #F5F6FA;
+        }
+
+        .about-photo-placeholder {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #F0EDFF;
+            color: #7965D5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            margin: 0 auto 12px;
+        }
+
+        .about-photo-card h6 {
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .about-photo-card small {
+            display: block;
+            color: #9999A8;
+            font-size: 11px;
+            margin-bottom: 12px;
+        }
+
+        .about-photo-input {
+            display: none;
+        }
+
+        .about-photo-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: #F0EDFF;
+            color: #7965D5;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 12px;
+            font-weight: 650;
+            cursor: pointer;
+            width: 100%;
+        }
+
+            .about-photo-label:hover {
+                background: #E6E0FF;
+            }
+
+        .about-photo-upload {
+            width: 100%;
+            margin-top: 9px;
+            border: 0;
+            border-radius: 8px;
+            padding: 9px;
+            background: #7965D5;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+            .about-photo-upload:hover {
+                background: #6651C5;
+            }
+
+        /* RESPONSIVE */
+        @@media (max-width: 768px) {
+            .about-editor {
+                padding: 16px;
+            }
+
+            .about-editor-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .about-photo-card {
+                width: 100%;
+            }
+
+            .about-editor-card {
+                padding: 20px;
+            }
+
+            .about-editor-actions {
+                justify-content: stretch;
+            }
+
+            .about-save-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+}
+
+<div class="about-editor">
+
+    <div class="about-editor-layout">
+
+        <!-- SOL TARAF: BAŞLIK VE HAKKIMDA FORMU -->
+        <div class="about-editor-main">
+
+            <div class="about-editor-header">
+                <h3>Hakkımda Düzenle</h3>
+                <p>Portföyünde ziyaretçilerin göreceği kişisel bilgileri buradan yönetebilirsin.</p>
+            </div>
+
+            <form asp-area="Admin"
+                  asp-controller="About"
+                  asp-action="AboutEdit"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="AboutId" />
+
+                <!-- KİŞİSEL BİLGİLER -->
+                <div class="about-editor-card">
+
+                    <div class="about-editor-card-title">
+                        <div class="about-editor-icon">
+                            <i class="bi bi-person-badge"></i>
+                        </div>
+
+                        <div>
+                            <h5>Kişisel Bilgiler</h5>
+                            <small>Profil kartında gösterilecek bilgiler</small>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+                            <label asp-for="NameSurname" class="form-label">Ad Soyad</label>
+                            <input asp-for="NameSurname"
+                                   class="form-control"
+                                   placeholder="Adınız ve soyadınız" />
+                            <span asp-validation-for="NameSurname" class="validation-error"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="JobTitle" class="form-label">Meslek / Unvan</label>
+                            <input asp-for="JobTitle"
+                                   class="form-control"
+                                   placeholder="Örn. Yazılım Geliştirici" />
+                            <span asp-validation-for="JobTitle" class="validation-error"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Location" class="form-label">Konum</label>
+                            <input asp-for="Location"
+                                   class="form-control"
+                                   placeholder="Örn. İstanbul, Türkiye" />
+                            <span asp-validation-for="Location" class="validation-error"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Expert" class="form-label">Uzmanlık</label>
+                            <input asp-for="Expert"
+                                   class="form-control"
+                                   placeholder="Örn. Full Stack Development" />
+                            <span asp-validation-for="Expert" class="validation-error"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label">E-posta</label>
+                            <input asp-for="Email"
+                                   type="email"
+                                   class="form-control"
+                                   placeholder="ornek@mail.com" />
+                            <span asp-validation-for="Email" class="validation-error"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="OpenToWork" class="form-label">İş Durumu</label>
+                            <input asp-for="OpenToWork"
+                                   class="form-control"
+                                   placeholder="Örn. Yeni fırsatlara açığım." />
+                            <span asp-validation-for="OpenToWork" class="validation-error"></span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- HAKKIMDA AÇIKLAMASI -->
+                <div class="about-editor-card">
+
+                    <div class="about-editor-card-title">
+                        <div class="about-editor-icon">
+                            <i class="bi bi-card-text"></i>
+                        </div>
+
+                        <div>
+                            <h5>Hakkımda Açıklaması</h5>
+                            <small>Kendini ve çalışma yaklaşımını anlat</small>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label asp-for="Description" class="form-label">Açıklama Metni</label>
+
+                        <textarea asp-for="Description"
+                                  class="form-control"
+                                  placeholder="Kendini, deneyimlerini ve hedeflerini anlat..."></textarea>
+
+                        <span asp-validation-for="Description" class="validation-error"></span>
+
+                        <div class="field-hint">
+                            Satır sonları portföy sayfanda korunacaktır.
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- KAYDET -->
+                <div class="about-editor-actions">
+                    <button type="submit" class="about-save-btn">
+                        <i class="bi bi-check2-circle"></i>
+                        Değişiklikleri Kaydet
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+        <!-- SAĞ TARAF: PROFİL FOTOĞRAFI -->
+        <div class="about-photo-card">
+
+            @if (!string.IsNullOrWhiteSpace(ViewBag.HeroImage as string))
+            {
+                <img src="@ViewBag.HeroImage"
+                     class="about-photo-preview"
+                     id="aboutPhotoPreview"
+                     alt="Profil fotoğrafı" />
+            }
+            else
+            {
+                <div class="about-photo-placeholder" id="aboutPhotoPlaceholder">
+                    <i class="bi bi-person"></i>
+                </div>
+
+                <img src=""
+                     class="about-photo-preview d-none"
+                     id="aboutPhotoPreview"
+                     alt="Profil fotoğrafı" />
+            }
+
+            <h6>Profil Fotoğrafı</h6>
+            <small>Portföyünde gösterilecek fotoğraf</small>
+
+            <form asp-area="Admin"
+                  asp-controller="About"
+                  asp-action="AboutImageUpload"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                @Html.AntiForgeryToken()
+
+                <input type="file"
+                       name="imageFile"
+                       id="aboutPhotoInput"
+                       class="about-photo-input"
+                       accept=".jpg,.jpeg,.png,.webp" />
+
+                <label for="aboutPhotoInput" class="about-photo-label">
+                    <i class="bi bi-image"></i>
+                    Fotoğraf Seç
+                </label>
+
+                <button type="submit" class="about-photo-upload">
+                    <i class="bi bi-cloud-arrow-up me-1"></i>
+                    Fotoğrafı Yükle
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.getElementById("aboutPhotoInput").addEventListener("change", function (event) {
+            const file = event.target.files[0];
+
+            if (!file) return;
+
+            const preview = document.getElementById("aboutPhotoPreview");
+            const placeholder = document.getElementById("aboutPhotoPlaceholder");
+
+            preview.src = URL.createObjectURL(file);
+            preview.classList.remove("d-none");
+
+            if (placeholder) {
+                placeholder.classList.add("d-none");
+            }
+        });
+    </script>
+}

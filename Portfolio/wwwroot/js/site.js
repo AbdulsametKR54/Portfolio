@@ -1,20 +1,26 @@
 ﻿document.addEventListener("DOMContentLoaded", function () {
     console.log("site.js başarıyla yüklendi.");
 
+
     // 1. SİLME ONAYI (.btn-delete)
     document.addEventListener("click", function (e) {
         const deleteBtn = e.target.closest(".btn-delete");
         if (!deleteBtn) return;
 
+        // Silme butonunun bağlı olduğu formu bul.
+        const deleteForm = deleteBtn.closest("form");
+
+        // Form yoksa işlemi durdur.
+        if (!deleteForm) return;
+
         e.preventDefault();
-        const targetUrl = deleteBtn.getAttribute("href");
-        if (!targetUrl || targetUrl === "#") return;
 
         const itemName = deleteBtn.getAttribute("data-item-name") || "Bu kaydı";
 
+        // SweetAlert mevcut değilse normal confirm kullan.
         if (typeof Swal === "undefined") {
             if (confirm(`${itemName} silmek istediğinize emin misiniz?`)) {
-                window.location.href = targetUrl;
+                deleteForm.submit();
             }
             return;
         }
@@ -30,10 +36,11 @@
             cancelButtonText: "Vazgeç"
         }).then((result) => {
             if (result.isConfirmed) {
-                window.location.href = targetUrl;
+                deleteForm.submit();
             }
         });
     });
+
 
     // 2. BAŞARI BİLDİRİMİ (TempData["Success"])
     const successVal = document.body.getAttribute("data-swal-success");

@@ -1,0 +1,220 @@
+﻿@model Portfolio.Entities.Education
+
+@{
+    ViewData["Title"] = "Eğitim Düzenle";
+    Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
+}
+
+<style>
+    .list-card {
+        background: var(--bg-primary, #fff);
+        border-radius: 14px;
+        padding: 28px;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+    }
+
+    .list-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 28px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-color, #eee);
+    }
+
+    .header-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .list-card-icon {
+        width: 46px;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: rgba(111, 66, 193, 0.1);
+        color: #6f42c1;
+        font-size: 21px;
+    }
+
+    .header-title-wrap h4 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .header-title-wrap p {
+        margin: 4px 0 0;
+        color: #888;
+        font-size: 13px;
+    }
+
+    .form-section {
+        max-width: 850px;
+    }
+
+    .field-group {
+        margin-bottom: 22px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--text-primary, #333);
+    }
+
+    .form-control,
+    .form-select {
+        border: 1px solid #e2e2e8;
+        border-radius: 9px;
+        padding: 11px 14px;
+        font-size: 14px;
+        background-color: #fff;
+    }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
+        }
+
+    textarea.form-control {
+        min-height: 140px;
+        resize: vertical;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 28px;
+        padding-top: 22px;
+        border-top: 1px solid #eee;
+    }
+
+    .btn-accent {
+        background: #6f42c1;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-weight: 600;
+    }
+
+        .btn-accent:hover {
+            background: #59339d;
+            color: #fff;
+        }
+
+    .btn-back {
+        background: #f3f3f6;
+        color: #555;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .btn-back:hover {
+            background: #e8e8ed;
+            color: #333;
+        }
+
+    .text-danger {
+        font-size: 12px;
+        margin-top: 5px;
+        display: block;
+    }
+</style>
+
+<div class="list-card">
+    <div class="list-card-header">
+        <div class="header-title-wrap">
+            <div class="list-card-icon">
+                <i class="bi bi-pencil-square"></i>
+            </div>
+            <div>
+                <h4>Eğitim Bilgisi Düzenle</h4>
+                <p>Mevcut eğitim bilgilerini güncelleyebilirsiniz.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <form asp-area="Admin"
+              asp-controller="Education"
+              asp-action="EducationEdit"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="EducationId" />
+
+            <div class="field-group">
+                <label asp-for="Title" class="form-label">Eğitim Başlığı</label>
+                <input asp-for="Title"
+                       class="form-control"
+                       placeholder="Örn: Bilgisayar Mühendisliği" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="field-group">
+                <label asp-for="SubTitle" class="form-label">Kurum / Bölüm</label>
+                <input asp-for="SubTitle"
+                       class="form-control"
+                       placeholder="Örn: Düzce Üniversitesi" />
+                <span asp-validation-for="SubTitle" class="text-danger"></span>
+            </div>
+
+            <div class="field-group">
+                <label asp-for="Duration" class="form-label">Eğitim Süresi</label>
+                <input asp-for="Duration"
+                       class="form-control"
+                       placeholder="Örn: 2022 - 2026" />
+                <span asp-validation-for="Duration" class="text-danger"></span>
+            </div>
+
+            <div class="field-group">
+                <label asp-for="Description" class="form-label">Açıklama</label>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          placeholder="Eğitim hakkında kısa bir açıklama yazın..."></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="field-group">
+                <label asp-for="IsActive" class="form-label">Durum</label>
+                <select asp-for="IsActive" class="form-select">
+                    <option value="true">Aktif</option>
+                    <option value="false">Pasif</option>
+                </select>
+                <span asp-validation-for="IsActive" class="text-danger"></span>
+            </div>
+
+            <div class="form-actions">
+                <a asp-area="Admin"
+                   asp-controller="Education"
+                   asp-action="EducationList"
+                   class="btn-back">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Geri Dön
+                </a>
+
+                <button type="submit" class="btn-accent">
+                    <i class="bi bi-check-lg me-1"></i>
+                    Değişiklikleri Kaydet
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

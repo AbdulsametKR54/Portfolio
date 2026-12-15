@@ -1,0 +1,363 @@
+﻿@model List<Portfolio.Entities.Education>
+
+@{
+    ViewData["Title"] = "Eğitim Listesi";
+    Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
+}
+
+@section Styles {
+    <style>
+        .list-card {
+            background: #fff;
+            border: 1px solid var(--border-color, #E5E7EB);
+            border-radius: var(--radius-lg, 14px);
+            box-shadow: var(--shadow-subtle, 0 1px 3px rgba(0,0,0,0.05));
+            overflow: hidden;
+        }
+
+        .list-card-header {
+            padding: 20px 26px;
+            border-bottom: 1px solid var(--border-color, #E5E7EB);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .header-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .list-card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--pastel-purple, #EEF2FF);
+            color: var(--primary-accent, #4F46E5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            margin: 0;
+        }
+
+            .custom-table th {
+                text-align: left;
+                font-weight: 600;
+                color: #6B7280;
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: .03em;
+                padding: 14px 20px;
+                border-bottom: 1px solid var(--border-color, #E5E7EB);
+                background: #FAFBFE;
+                white-space: nowrap;
+            }
+
+            .custom-table td {
+                padding: 14px 20px;
+                border-bottom: 1px solid #F3F4F6;
+                vertical-align: middle;
+                color: #1F2937;
+            }
+
+            .custom-table tr:last-child td {
+                border-bottom: none;
+            }
+
+            .custom-table tr:hover td {
+                background: #F9FAFB;
+            }
+
+        .education-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #EEF2FF;
+            color: #4F46E5;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .education-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            min-width: 190px;
+        }
+
+        .education-subtitle {
+            color: #6B7280;
+            font-size: 0.82rem;
+            min-width: 180px;
+        }
+
+        .education-description {
+            color: #6B7280;
+            font-size: 0.82rem;
+            min-width: 180px;
+            max-width: 300px;
+        }
+
+        .education-duration {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #4B5563;
+            font-size: 0.82rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-active {
+            background: #ECFDF5;
+            color: #059669;
+            border: 1px solid #D1FAE5;
+        }
+
+        .status-passive {
+            background: #F3F4F6;
+            color: #6B7280;
+            border: 1px solid #E5E7EB;
+        }
+
+        .table-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .btn-action-edit,
+        .btn-danger-soft {
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.82rem;
+            padding: 6px 12px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all .15s ease;
+            cursor: pointer;
+        }
+
+        .btn-action-edit {
+            background: var(--primary-accent, #4F46E5);
+            color: #fff;
+            border: 1px solid var(--primary-accent, #4F46E5);
+        }
+
+            .btn-action-edit:hover {
+                background: var(--primary-accent-hover, #4338CA);
+                color: #fff;
+            }
+
+        .btn-danger-soft {
+            background: #FFF1F2;
+            color: #E11D48;
+            border: 1px solid #FFE4E6;
+        }
+
+            .btn-danger-soft:hover {
+                background: #E11D48;
+                color: #fff;
+                border-color: #E11D48;
+            }
+
+        .btn-accent {
+            background: var(--primary-accent, #4F46E5);
+            border: 1px solid var(--primary-accent, #4F46E5);
+            color: #fff;
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 9px 18px;
+            font-size: 0.88rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(130, 118, 217, 0.25);
+            transition: all .15s ease;
+        }
+
+            .btn-accent:hover {
+                background: var(--primary-accent-hover, #4338CA);
+                color: #fff;
+            }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+    </style>
+}
+
+<div class="list-card">
+
+    <!-- BAŞLIK -->
+    <div class="list-card-header">
+        <div class="header-title-wrap">
+            <div class="list-card-icon">
+                <i class="bi bi-mortarboard"></i>
+            </div>
+
+            <div>
+                <h5 class="mb-0 fw-bold">Eğitim Bilgileri</h5>
+                <small class="text-secondary">
+                    Portföyde gösterilen eğitim geçmişinin listesi.
+                </small>
+            </div>
+        </div>
+
+        <a asp-area="Admin"
+           asp-controller="Education"
+           asp-action="EducationAdd"
+           class="btn-accent">
+            <i class="bi bi-plus-lg"></i>
+            Yeni Eğitim Ekle
+        </a>
+    </div>
+
+    <!-- TABLO -->
+    <div class="table-responsive">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th style="width: 70px;">#</th>
+                    <th>Eğitim Başlığı</th>
+                    <th>Kurum / Bölüm</th>
+                    <th>Açıklama</th>
+                    <th>Süre</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-secondary fw-semibold">
+                                #@item.EducationId
+                            </td>
+
+                            <td>
+                                <div class="education-title">
+                                    <span class="education-icon">
+                                        <i class="bi bi-mortarboard"></i>
+                                    </span>
+                                    <span>@item.Title</span>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="education-subtitle">
+                                    @item.SubTitle
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="education-description">
+                                    @(string.IsNullOrWhiteSpace(item.Description)
+                                                                ? "Açıklama bulunmuyor."
+                                                                : item.Description)
+                        </div>
+                    </td>
+
+                            <td>
+                                <span class="education-duration">
+                                    <i class="bi bi-calendar3"></i>
+                                    @item.Duration
+                                </span>
+                            </td>
+
+                            <td>
+                        @if (item.IsActive)
+                                {
+                                    <span class="status-badge status-active">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Aktif
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-passive">
+                                        <i class="bi bi-pause-circle-fill"></i>
+                                        Pasif
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                <div class="table-actions">
+
+                                    <a asp-area="Admin"
+                                       asp-controller="Education"
+                                       asp-action="EducationEdit"
+                                       asp-route-id="@item.EducationId"
+                                       class="btn-action-edit"
+                                       title="Düzenle">
+                                        <i class="bi bi-pencil"></i>
+                                        Düzenle
+                                    </a>
+
+                                    <form asp-area="Admin"
+                                          asp-controller="Education"
+                                          asp-action="EducationDelete"
+                                          asp-route-id="@item.EducationId"
+                                          method="post">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="btn-danger-soft btn-delete"
+                                                data-item-name="@item.Title">
+                                            <i class="bi bi-trash3"></i> Sil
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-secondary">
+                            <i class="bi bi-inbox display-6 d-block mb-2 text-muted"></i>
+                            Henüz eğitim kaydı bulunmuyor.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

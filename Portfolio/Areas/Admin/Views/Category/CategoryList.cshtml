@@ -1,0 +1,305 @@
+﻿@model List<Portfolio.Entities.Category>
+
+@{
+    ViewData["Title"] = "Kategori Listesi";
+    Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
+}
+
+<style>
+    .list-card {
+        background: var(--bg-primary, #fff);
+        border-radius: 14px;
+        padding: 28px;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+    }
+
+    .list-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .header-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .list-card-icon {
+        width: 46px;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: rgba(111, 66, 193, 0.1);
+        color: #6f42c1;
+        font-size: 21px;
+    }
+
+    .header-title-wrap h4 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .header-title-wrap p {
+        margin: 4px 0 0;
+        color: #888;
+        font-size: 13px;
+    }
+
+    .btn-accent {
+        background: #6f42c1;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+        .btn-accent:hover {
+            background: #59339d;
+            color: #fff;
+        }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-bottom: 0;
+    }
+
+        .custom-table thead th {
+            background: #f8f7fb;
+            color: #777;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            white-space: nowrap;
+        }
+
+        .custom-table tbody td {
+            padding: 16px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .custom-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+    .category-icon {
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: rgba(111, 66, 193, 0.08);
+        color: #6f42c1;
+        margin-right: 10px;
+    }
+
+    .category-name {
+        font-weight: 600;
+        color: #333;
+    }
+
+    .table-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-action-edit,
+    .btn-danger-soft {
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 15px;
+        transition: .2s;
+    }
+
+    .btn-action-edit {
+        background: rgba(111, 66, 193, 0.1);
+        color: #6f42c1;
+    }
+
+        .btn-action-edit:hover {
+            background: #6f42c1;
+            color: #fff;
+        }
+
+    .btn-danger-soft {
+        background: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+    }
+
+        .btn-danger-soft:hover {
+            background: #dc3545;
+            color: #fff;
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 45px 15px !important;
+        color: #999 !important;
+    }
+
+        .empty-state i {
+            display: block;
+            font-size: 36px;
+            margin-bottom: 10px;
+            color: #bbb;
+        }
+
+    .alert {
+        border-radius: 9px;
+        border: none;
+        font-size: 14px;
+    }
+
+    @@media (max-width: 768px) {
+        .list-card {
+            padding: 18px;
+        }
+
+        .list-card-header {
+            align-items: flex-start;
+            gap: 15px;
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="list-card">
+
+    <div class="list-card-header">
+        <div class="header-title-wrap">
+            <div class="list-card-icon">
+                <i class="bi bi-tags"></i>
+            </div>
+            <div>
+                <h4>Kategori Yönetimi</h4>
+                <p>Projelerde kullanılacak kategorileri buradan yönetebilirsiniz.</p>
+            </div>
+        </div>
+
+        <a asp-area="Admin"
+           asp-controller="Category"
+           asp-action="CategoryAdd"
+           class="btn-accent">
+            <i class="bi bi-plus-lg me-1"></i>
+            Yeni Kategori
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="table-responsive">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th style="width: 80px;">#</th>
+                    <th>Kategori Adı</th>
+                    <th style="width: 150px;">İşlemler</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    var counter = 1;
+
+                    foreach (var category in Model)
+                    {
+                        <tr>
+                            <td>@counter</td>
+
+                            <td>
+                                <span class="category-icon">
+                                    <i class="bi bi-tag"></i>
+                                </span>
+                                <span class="category-name">
+                                    @category.CategoryName
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="table-actions">
+                                    <a asp-area="Admin"
+                                       asp-controller="Category"
+                                       asp-action="CategoryEdit"
+                                       asp-route-id="@category.CategoryId"
+                                       class="btn-action-edit"
+                                       title="Düzenle">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    <form asp-area="Admin"
+                                          asp-controller="Category"
+                                          asp-action="CategoryDelete"
+                                          asp-route-id="@category.CategoryId"
+                                          method="post">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="btn-danger-soft btn-delete"
+                                                data-item-name="@category.CategoryName">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+
+                        counter++;
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="3" class="empty-state">
+                            <i class="bi bi-tags"></i>
+                            Henüz kategori eklenmemiş.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+

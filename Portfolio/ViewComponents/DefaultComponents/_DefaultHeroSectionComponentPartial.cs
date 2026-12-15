@@ -17,6 +17,7 @@ namespace Portfolio.ViewComponents.DefaultComponents
             ViewBag.v2 = values.SubTitle;
             ViewBag.v3 = values.Description;
             ViewBag.v4 = values.Image;
+
             return View();
         }
     }

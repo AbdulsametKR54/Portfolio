@@ -1,0 +1,515 @@
+﻿@using Portfolio.Entities
+
+@{
+    ViewData["Title"] = "Profil Yönetimi";
+    Layout = "~/Areas/Admin/Views/AdminLayout/Index.cshtml";
+
+    var heroSection = ViewBag.HeroSection as HeroSection;
+    var contact = ViewBag.Contact as Contact;
+}
+
+@section Styles {
+    <style>
+        .profile-editor {
+            background: #F5F6FA;
+            min-height: 100%;
+            padding: 30px;
+            border-radius: 16px;
+            color: #25243A;
+        }
+
+        .profile-header {
+            margin-bottom: 28px;
+        }
+
+            .profile-header h3 {
+                font-weight: 750;
+                letter-spacing: -.5px;
+                margin-bottom: 7px;
+            }
+
+            .profile-header p {
+                color: #77788A;
+                margin: 0;
+                font-size: 14px;
+            }
+
+        .profile-card {
+            background: #FFFFFF;
+            border: 1px solid #E9E9F0;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 5px 20px rgba(35, 32, 70, .035);
+            margin-bottom: 24px;
+        }
+
+        .profile-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #EEEEF3;
+        }
+
+        .profile-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: #F0EDFF;
+            color: #7965D5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .profile-card-header h5 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 4px;
+        }
+
+        .profile-card-header small {
+            color: #858598;
+            font-size: 12px;
+        }
+
+        .profile-editor .form-label {
+            color: #44445A;
+            font-size: 13px;
+            font-weight: 650;
+            margin-bottom: 8px;
+        }
+
+        .profile-editor .form-control {
+            border: 1px solid #E3E3EC;
+            border-radius: 10px;
+            padding: 11px 13px;
+            font-size: 13px;
+            color: #303044;
+            background: #FCFCFE;
+            box-shadow: none;
+            transition: .2s;
+        }
+
+            .profile-editor .form-control:focus {
+                border-color: #9482E8;
+                background: #FFFFFF;
+                box-shadow: 0 0 0 3px rgba(148, 130, 232, .12);
+            }
+
+        .profile-editor textarea.form-control {
+            resize: vertical;
+            min-height: 130px;
+            line-height: 1.7;
+        }
+
+        .profile-editor .form-control::placeholder {
+            color: #B0B0BE;
+        }
+
+        .profile-hint {
+            color: #9999A8;
+            font-size: 11px;
+            margin-top: 6px;
+        }
+
+        .profile-save-btn {
+            border: 0;
+            background: #7965D5;
+            color: #FFFFFF;
+            border-radius: 10px;
+            padding: 11px 20px;
+            font-size: 13px;
+            font-weight: 650;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: .2s;
+        }
+
+            .profile-save-btn:hover {
+                background: #6651C5;
+                transform: translateY(-1px);
+            }
+
+        .profile-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        /* HERO FOTOĞRAFI */
+        .profile-hero-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 220px;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .profile-photo-card {
+            width: 220px;
+            background: #FAFAFD;
+            border: 1px solid #E9E9F0;
+            border-radius: 14px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .profile-photo-preview {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #F0EDFF;
+            margin: 0 auto 12px;
+            background: #F5F6FA;
+            display: block;
+        }
+
+        .profile-photo-placeholder {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: #F0EDFF;
+            color: #7965D5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+            margin: 0 auto 12px;
+        }
+
+        .profile-photo-card h6 {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .profile-photo-card small {
+            display: block;
+            color: #9999A8;
+            font-size: 11px;
+            margin-bottom: 13px;
+        }
+
+        .profile-photo-input {
+            display: none;
+        }
+
+        .profile-photo-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: #F0EDFF;
+            color: #7965D5;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 12px;
+            font-weight: 650;
+            cursor: pointer;
+            width: 100%;
+        }
+
+            .profile-photo-label:hover {
+                background: #E6E0FF;
+            }
+
+        .profile-photo-upload {
+            width: 100%;
+            margin-top: 9px;
+            border: 0;
+            border-radius: 8px;
+            padding: 9px;
+            background: #7965D5;
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+            .profile-photo-upload:hover {
+                background: #6651C5;
+            }
+
+        @@media (max-width: 768px) {
+            .profile-editor {
+                padding: 16px;
+            }
+
+            .profile-hero-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-photo-card {
+                width: 100%;
+            }
+
+            .profile-card {
+                padding: 20px;
+            }
+
+            .profile-actions {
+                justify-content: stretch;
+            }
+
+            .profile-save-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+}
+
+<div class="profile-editor">
+
+    <!-- SAYFA BAŞLIĞI -->
+    <div class="profile-header">
+        <h3>Profil Yönetimi</h3>
+        <p>Portföyünün ana sayfasında ve iletişim bölümünde gösterilecek bilgileri buradan yönetebilirsin.</p>
+    </div>
+
+    <!-- HERO SECTION -->
+    <div class="profile-card">
+
+        <div class="profile-card-header">
+            <div class="profile-icon">
+                <i class="bi bi-person-badge"></i>
+            </div>
+
+            <div>
+                <h5>Hero Section</h5>
+                <small>Portföyünün ana giriş alanını düzenle</small>
+            </div>
+        </div>
+
+        <div class="profile-hero-layout">
+
+            <!-- HERO BİLGİLERİ -->
+            <div>
+                <form asp-area="Admin"
+                      asp-controller="Profile"
+                      asp-action="HeroSectionUpdate"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="HeroSectionId" value="@heroSection?.HeroSectionId" />
+
+                    <div class="row g-4">
+
+                        <div class="col-12">
+                            <label class="form-label" for="Title">Karşılama Başlığı</label>
+                            <input type="text"
+                                   id="Title"
+                                   name="Title"
+                                   class="form-control"
+                                   value="@heroSection?.Title"
+                                   placeholder="Örn. Merhaba, ben..." />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="SubTitle">Ad Soyad / Alt Başlık</label>
+                            <input type="text"
+                                   id="SubTitle"
+                                   name="SubTitle"
+                                   class="form-control"
+                                   value="@heroSection?.SubTitle"
+                                   placeholder="Örn. Ahmet TIKNAZ" />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="HeroDescription">Açıklama</label>
+                            <textarea id="HeroDescription"
+                                      name="Description"
+                                      class="form-control"
+                                      placeholder="Kendini kısaca tanıt...">@heroSection?.Description</textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="profile-actions">
+                        <button type="submit" class="profile-save-btn">
+                            <i class="bi bi-check2-circle"></i>
+                            Hero Section Kaydet
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- PROFİL FOTOĞRAFI -->
+            <div class="profile-photo-card">
+
+                @if (!string.IsNullOrWhiteSpace(heroSection?.Image))
+                {
+                    <img src="@heroSection.Image"
+                         class="profile-photo-preview"
+                         id="profilePhotoPreview"
+                         alt="Profil fotoğrafı" />
+                }
+                else
+                {
+                    <div class="profile-photo-placeholder" id="profilePhotoPlaceholder">
+                        <i class="bi bi-person"></i>
+                    </div>
+
+                    <img src=""
+                         class="profile-photo-preview d-none"
+                         id="profilePhotoPreview"
+                         alt="Profil fotoğrafı" />
+                }
+
+                <h6>Profil Fotoğrafı</h6>
+                <small>Portföyünde gösterilecek fotoğraf</small>
+
+                <form asp-area="Admin"
+                      asp-controller="Profile"
+                      asp-action="HeroImageUpload"
+                      method="post"
+                      enctype="multipart/form-data">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="file"
+                           name="imageFile"
+                           id="profilePhotoInput"
+                           class="profile-photo-input"
+                           accept=".jpg,.jpeg,.png,.webp" />
+
+                    <label for="profilePhotoInput" class="profile-photo-label">
+                        <i class="bi bi-image"></i>
+                        Fotoğraf Seç
+                    </label>
+
+                    <button type="submit" class="profile-photo-upload">
+                        <i class="bi bi-cloud-arrow-up me-1"></i>
+                        Fotoğrafı Yükle
+                    </button>
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- CONTACT -->
+    <div class="profile-card">
+
+        <div class="profile-card-header">
+            <div class="profile-icon">
+                <i class="bi bi-envelope-paper"></i>
+            </div>
+
+            <div>
+                <h5>İletişim Bilgileri</h5>
+                <small>Portföyünün iletişim bölümünü düzenle</small>
+            </div>
+        </div>
+
+        <form asp-area="Admin"
+              asp-controller="Profile"
+              asp-action="ContactUpdate"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="ContactId" value="@contact?.ContactId" />
+
+            <div class="row g-4">
+
+                <div class="col-12">
+                    <label class="form-label" for="ContactDescription">İletişim Açıklaması</label>
+                    <textarea id="ContactDescription"
+                              name="Description"
+                              class="form-control"
+                              placeholder="İletişim bölümünde gösterilecek açıklama...">@contact?.Description</textarea>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label" for="SubDescription">Alt Açıklama</label>
+                    <textarea id="SubDescription"
+                              name="SubDescription"
+                              class="form-control"
+                              placeholder="İletişim bölümünde gösterilecek ek açıklama...">@contact?.SubDescription</textarea>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="Email">E-posta</label>
+                    <input type="email"
+                           id="Email"
+                           name="Email"
+                           class="form-control"
+                           value="@contact?.Email"
+                           placeholder="ornek@mail.com" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="Location">Konum</label>
+                    <input type="text"
+                           id="Location"
+                           name="Location"
+                           class="form-control"
+                           value="@contact?.Location"
+                           placeholder="Örn. İstanbul, Türkiye" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="Linkedn">LinkedIn Adresi</label>
+                    <input type="url"
+                           id="Linkedn"
+                           name="Linkedn"
+                           class="form-control"
+                           value="@contact?.Linkedn"
+                           placeholder="https://www.linkedin.com/in/..." />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="Github">GitHub Adresi</label>
+                    <input type="url"
+                           id="Github"
+                           name="Github"
+                           class="form-control"
+                           value="@contact?.Github"
+                           placeholder="https://github.com/..." />
+                </div>
+
+            </div>
+
+            <div class="profile-actions">
+                <button type="submit" class="profile-save-btn">
+                    <i class="bi bi-check2-circle"></i>
+                    İletişim Bilgilerini Kaydet
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        const photoInput = document.getElementById("profilePhotoInput");
+
+        if (photoInput) {
+            photoInput.addEventListener("change", function (event) {
+                const file = event.target.files[0];
+
+                if (!file) return;
+
+                const preview = document.getElementById("profilePhotoPreview");
+                const placeholder = document.getElementById("profilePhotoPlaceholder");
+
+                preview.src = URL.createObjectURL(file);
+                preview.classList.remove("d-none");
+
+                if (placeholder) {
+                    placeholder.classList.add("d-none");
+                }
+            });
+        }
+    </script>
+}

@@ -65,9 +65,11 @@
                     </div>
 
                     <!-- Main Portrait -->
-                    <div class="hero-image-frame">
-                        <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBM90nUmg17t1Rwdmp5syF7ybvObe2JCYXCRhb5SArxTW6Sb07gLuO9S-IukznIPZpOgF_fkiwKlbUQnj_f_Qyk9Cmk_hywN6N9uedVOLDslZjFUZly-H53T2h4pPYZCUpldpE8o6MEl4etmOYmOq5ewjDdvQPXDBaWoOMtjP7nTgIo_fnx7HSMO6foinZwMEJijjWucA0ZsTXsXk3pAMJF1xO7JuEpTrM4SqQNXksN3rtMwEh-HmVJ" alt="@ViewBag.v2 - Bilgisayar Mühendisi" loading="lazy">
-                    </div>
+                    <img src="@(string.IsNullOrWhiteSpace(ViewBag.v4 as string)
+                                  ? "/images/default-profile.png"
+                                  : ViewBag.v4)"
+                         alt="@ViewBag.v2 - Bilgisayar Mühendisi"
+                         loading="lazy">
 
                     <!-- Floating badge bottom right -->
                     <div class="floating-card float-bottom-right">

@@ -284,12 +284,13 @@
                                           asp-action="SkillDelete"
                                           asp-route-id="@item.SkillId"
                                           method="post"
-                                          class="delete-form"
-                                          data-item-name="@item.Title">
+                                          class="delete-form">
 
                                         @Html.AntiForgeryToken()
 
-                                        <button type="submit" class="btn-danger-soft">
+                                        <button type="submit"
+                                                class="btn-danger-soft btn-delete"
+                                                data-item-name="@item.Title">
                                             <i class="bi bi-trash3"></i> Sil
                                         </button>
                                     </form>

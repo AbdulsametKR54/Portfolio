@@ -421,11 +421,20 @@
                                     <a asp-area="Admin" asp-controller="Message" asp-action="DetailMessage" asp-route-id="@item.MessageId" class="btn-action-open" title="Mesajı İncele">
                                         <i class="bi bi-envelope-open"></i> Oku
                                     </a>
-                                    <a asp-area="Admin" asp-controller="Message" asp-action="DeleteMessage" asp-route-id="@item.MessageId"
-                                       class="btn-danger-soft btn-delete"
-                                       data-item-name="@item.NameSurname adlı kişinin mesajını">
-                                        <i class="bi bi-trash3"></i> Sil
-                                    </a>
+                                    <form asp-area="Admin"
+                                          asp-controller="Message"
+                                          asp-action="DeleteMessage"
+                                          asp-route-id="@item.MessageId"
+                                          method="post">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="btn-danger-soft btn-delete"
+                                                data-item-name="@item.NameSurname adlı kişinin mesajını">
+                                            <i class="bi bi-trash3"></i> Sil
+                                        </button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>
